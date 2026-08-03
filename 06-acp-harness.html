@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>服务端 Harness：用 Kiro 的高模型性价比</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #f8f6ff; color: #1a1a2e; min-height: 100vh; padding: 2rem; }
+.page { max-width: 900px; margin: 0 auto; background: white; border-radius: 16px; box-shadow: 0 4px 24px rgba(140,79,255,0.08); overflow: hidden; }
+.header { background: linear-gradient(135deg, #232F3E, #3D1B6E); padding: 2.5rem 2.5rem 2rem; color: white; }
+.header h1 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+.header .subtitle { color: #C89CFF; font-size: 0.95rem; }
+.content { padding: 2rem 2.5rem; }
+.section { margin-bottom: 1.5rem; padding: 1.2rem 1.5rem; background: #f8f6ff; border-radius: 10px; border-left: 4px solid #8C4FFF; }
+.section h3 { font-size: 1rem; color: #8C4FFF; margin-bottom: 0.5rem; }
+.section p { font-size: 0.9rem; color: #4a4a6a; line-height: 1.6; }
+.cta { margin-top: 1.5rem; padding: 1rem 1.5rem; background: linear-gradient(135deg, #8C4FFF, #6B3FA0); color: white; border-radius: 10px; font-size: 0.9rem; line-height: 1.5; }
+.cta strong { display: block; margin-bottom: 0.3rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.8; }
+.footer { padding: 1rem 2.5rem; border-top: 1px solid #eee; color: #999; font-size: 0.75rem; text-align: center; }
+.section h4 { margin: 0.9rem 0 0.4rem; color: #3D1B6E; font-size: 0.9rem; }
+.section ul, .section ol { margin: 0.45rem 0 0 1.2rem; color: #4a4a6a; font-size: 0.88rem; line-height: 1.65; }
+.section li + li { margin-top: 0.28rem; }
+.section code { padding: 0.08rem 0.3rem; border-radius: 4px; background: #ece5fb; color: #5d2d91; font-family: "SFMono-Regular", Consolas, monospace; font-size: 0.82rem; }
+pre { margin-top: 0.7rem; padding: 1rem; overflow-x: auto; border-radius: 8px; background: #211631; color: #eee7ff; font: 0.78rem/1.55 "SFMono-Regular", Consolas, monospace; }
+pre code { padding: 0; background: transparent !important; color: inherit !important; font-size: inherit !important; }
+table { width: 100%; margin-top: 0.7rem; border-collapse: collapse; background: white; font-size: 0.82rem; color: #4a4a6a; }
+th, td { padding: 0.6rem 0.7rem; border: 1px solid #e3daf3; text-align: left; vertical-align: top; line-height: 1.45; }
+th { background: #eee7fb; color: #3D1B6E; font-weight: 650; }
+.flow { margin: 0.7rem 0; color: #6B3FA0; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.01em; }
+.note { margin-top: 0.7rem; padding: 0.7rem 0.85rem; background: #fff; border: 1px solid #ded1f3; border-radius: 7px; color: #4a4a6a; font-size: 0.84rem; line-height: 1.55; }
+.badge { display: inline-block; margin: 0.15rem 0.2rem 0.15rem 0; padding: 0.15rem 0.48rem; border-radius: 999px; background: #e8ddfb; color: #65329a; font-size: 0.75rem; font-weight: 600; }
+@media (max-width: 640px) { body { padding: 0.7rem; } .header, .content { padding: 1.4rem 1.2rem; } .section { padding: 1rem; } th, td { padding: 0.45rem; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <h1>服务端 Harness：用 Kiro 的高模型性价比</h1>
+    <div class="subtitle">ACP 服务端切入点 · Pipeline · Review Bot · 内部工具后端</div>
+  </div>
+  <div class="content">
+    <div class="section"><h3>💬 企业级服务端 Harness 是否可以使用 Kiro 的高模型性价比？有没有推荐的姿势？</h3>
+<p>可以。推荐从 <strong>ACP（Agent Client Protocol）</strong> 切入：它把 Kiro 作为可编程子进程接入服务端，让平台统一控制模型、Session、权限、事件和工作目录，而不是依赖 GUI 自动化。</p>
+<table>
+<thead><tr><th>推荐姿势</th><th>服务端流程</th><th>主要产物</th></tr></thead>
+<tbody>
+<tr><td><strong>1. CI/CD Pipeline 集成</strong></td><td>checkout → ACP 执行 → 测试 → 采集退出原因</td><td>检查报告、Patch、PR</td></tr>
+<tr><td><strong>2. Code Review Bot</strong></td><td>读取 PR diff → 受限工具审查 → 行级反馈</td><td>Review 评论、风险清单</td></tr>
+<tr><td><strong>3. 内部工具后端</strong></td><td>业务 API → 租户策略 → ACP Session → 事件流</td><td>结构化结果、审计事件</td></tr>
+</tbody>
+</table>
+<div class="flow">企业平台 → 权限与成本策略 → ACP Client ⇄ kiro-cli acp → 隔离工作区</div>
+<p>模型性价比应通过第 02 篇的方法按首次成功率、Credit 倍率和 token 效率验证；ACP 提供集成入口，不等于天然具备租户隔离或计费系统。</p>
+</div>
+    <div class="section">
+      <h3>01 · 先看清架构：不只是“发 Prompt、收文本”</h3>
+      <p>ACP 使用 stdio 上的双向 JSON-RPC 2.0；本文配套的 @agentclientprotocol/sdk 1.3.0 使用 NDJSON framing（每条 UTF-8 消息一行）。Kiro 执行中可能反向请求权限或客户端文件能力；声明了能力却未实现 handler，会导致请求失败或阻塞。</p>
+<pre><code>┌──────────────────┐   stdin / stdout（NDJSON）   ┌──────────────────┐
+│ 你的程序          │ ◄══════════════════════════► │  kiro-cli acp    │
+│ ACP Client       │   JSON-RPC 2.0 双向请求      │  ACP Agent       │
+└────────┬─────────┘                              └────────┬─────────┘
+         │       权限裁决 / fs.read / fs.write             │
+         └──────────────────► 工作目录 ◄───────────────────┘
+
+        你的程序  ↔  kiro-cli acp  ↔  工作目录</code></pre>
+      <div class="note"><strong>校验基线：</strong>本机 <code>kiro-cli 2.16.0</code> 的 <code>acp --help</code> 已确认下列启动参数；SDK 示例按 <code>@agentclientprotocol/sdk 1.3.0</code> API 编写。Node 最低版本仍应以项目 package.json/SDK engines 和 CI 为准。</div>
+    </div>
+
+    <div class="section">
+      <h3>02 · 集成五步流程</h3>
+      <div class="flow">spawn → stream 转换 → 注册 handler → initialize → session / prompt</div>
+      <ol>
+        <li><strong>spawn：</strong>用参数数组启动 <code>kiro-cli acp</code>，接管 stdin、stdout 和 stderr；stderr 是定位启动失败的主要线索。</li>
+        <li><strong>stream 转换：</strong>用 <code>Writable.toWeb</code> / <code>Readable.toWeb</code> 把 Node Stream 转成 Web Stream，再包装为 ACP NDJSON Stream。</li>
+        <li><strong>注册 handler：</strong>至少处理权限请求；如果在 capabilities 中声明文件能力，还必须实现 read/write handler。</li>
+        <li><strong>initialize：</strong>显式完成协议握手并声明客户端能力，且必须早于任何 session 操作。</li>
+        <li><strong>session / prompt：</strong>用绝对路径创建 session，发送 prompt，持续消费 update，直到收到 <code>stop</code>。</li>
+      </ol>
+    </div>
+
+    <div class="section">
+      <h3>03 · kiro-cli acp 启动参数</h3>
+      <table>
+        <thead><tr><th>参数</th><th>作用</th><th>平台侧建议</th></tr></thead>
+        <tbody>
+          <tr><td><code>--agent &lt;name&gt;</code></td><td>指定自定义 agent</td><td>只允许平台登记过的 agent 名称</td></tr>
+          <tr><td><code>--model &lt;id&gt;</code></td><td>指定模型</td><td>建立模型白名单与任务路由策略</td></tr>
+          <tr><td><code>--effort &lt;level&gt;</code></td><td>推理强度：<code>low</code> / <code>medium</code> / <code>high</code> / <code>xhigh</code> / <code>max</code></td><td>按任务复杂度控制时延与消耗</td></tr>
+          <tr><td><code>-a, --trust-all-tools</code></td><td>自动批准全部权限请求</td><td>仅用于隔离且可丢弃的 CI 沙箱，勿对生产目录开启</td></tr>
+          <tr><td><code>--agent-engine &lt;v1|v2|v3&gt;</code></td><td>选择 agent 引擎，实测默认 <code>v2</code></td><td>固定版本并纳入回归测试，避免行为漂移</td></tr>
+        </tbody>
+      </table>
+      <div class="note">参数来自外部请求时必须做白名单校验。数组形式的 <code>spawn</code> 不经 shell，可避免 shell 注入，但仍不能把未经约束的 agent、model 或工作目录直接透传。</div>
+    </div>
+
+    <div class="section">
+      <h3>04 · basic.ts 核心逻辑（精简版）</h3>
+<pre><code>import { spawn } from "node:child_process";
+import { Readable, Writable } from "node:stream";
+import * as acp from "@agentclientprotocol/sdk";
+
+const cwd = process.cwd();
+const kiro = spawn("kiro-cli", ["acp"], {
+  cwd, stdio: ["pipe", "pipe", "pipe"], env: { ...process.env },
+});
+kiro.stderr.on("data", (data) =&gt; console.error(String(data)));
+
+// 顺序必须是：写给 agent 的流、从 agent 读取的流
+const stream = acp.ndJsonStream(
+  Writable.toWeb(kiro.stdin) as WritableStream&lt;Uint8Array&gt;,
+  Readable.toWeb(kiro.stdout) as ReadableStream&lt;Uint8Array&gt;,
+);
+
+const app = acp.client({ name: "my-orchestrator" })
+  .onRequest(acp.methods.client.session.requestPermission,
+    async ({ params }) =&gt; {
+      // 安全默认值：拒绝。生产代码应按工具、路径、命令和租户策略审批。
+      console.error("待审批工具：", params.toolCall?.title);
+      return { outcome: { outcome: "cancelled" } };
+    });
+
+try {
+  await app.connectWith(stream, async (ctx) =&gt; {
+    await ctx.request(acp.methods.agent.initialize, {
+      protocolVersion: acp.PROTOCOL_VERSION,
+      clientCapabilities: {},
+    });
+
+    await ctx.buildSession(cwd).withSession(async (session) =&gt; {
+      void session.prompt("检查项目并给出改进建议").catch(console.error);
+      for (;;) {
+        const msg = await session.nextUpdate();
+        if (msg.kind === "stop") {
+          console.log("结束：", msg.stopReason);
+          break;
+        }
+        const u = msg.update;
+        if (u.sessionUpdate === "agent_message_chunk" &amp;&amp;
+            u.content.type === "text") process.stdout.write(u.content.text);
+      }
+    });
+  });
+} finally {
+  kiro.kill();
+}</code></pre>
+      <p style="margin-top:0.7rem">一次性脚本用 <code>connectWith</code> + <code>withSession</code> 自动收尾；Web 服务等长连接场景应改用 <code>app.connect(stream)</code>，自行持有连接并在结束时依次 <code>session.dispose()</code>、<code>conn.close()</code>、<code>kiro.kill()</code>。</p>
+    </div>
+
+    <div class="section">
+      <h3>05 · 权限、工具信任与 Kiro 私有通知</h3>
+      <ul>
+        <li><strong>是否询问由策略决定：</strong>工具类别、Agent 配置、<code>--trust-tools</code> 与既有信任状态都会影响权限请求；客户端不能假定每次工具调用都会触发 handler。</li>
+        <li><strong>持久信任取决于版本和配置：</strong>不要假定 “Always” 的作用域；重复测试权限链路时使用干净配置，并记录实际请求。</li>
+        <li><strong>策略必须检查实际输入：</strong>对 SDK 暴露的 toolCall 输入、工具类别和目标位置做结构校验；字段属于版本化协议数据，不能只看笼统的标题，也不要无条件选择 allow_once。</li>
+        <li><strong>工具状态是增量更新：</strong>按 <code>toolCallId</code> 合并 <code>tool_call</code> 与后续 <code>tool_call_update</code>，并容忍初始状态字段缺失。</li>
+        <li><strong>私有扩展不保证稳定：</strong><code>_kiro.dev/*</code> 可用于增强调试，但客户端必须能忽略未知通知。</li>
+      </ul>
+      <div style="margin-top:0.55rem">
+        <span class="badge">_kiro.dev/commands/available</span>
+        <span class="badge">_kiro.dev/mcp/server_initialized</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>06 · 最容易写错的三类 API 细节</h3>
+      <table>
+        <thead><tr><th>错误写法 / 误区</th><th>正确做法</th></tr></thead>
+        <tbody>
+          <tr><td><code>ndJsonStream(proc.stdout, proc.stdin)</code></td><td>先转 Web Stream，再调用 <code>ndJsonStream(写端, 读端)</code>：第一项是 stdin，第二项是 stdout</td></tr>
+          <tr><td>权限返回 <code>{ granted: true }</code>，或自己生成 optionId</td><td>返回 <code>{ outcome: { outcome: "selected", optionId } }</code>，且 optionId 必须取自 <code>params.options</code></td></tr>
+          <tr><td>所有字段都猜成 snake_case：<code>session_id</code>、<code>stop_reason</code></td><td>SDK API 和字段使用 camelCase：<code>sessionId</code>、<code>stopReason</code>；只有判别值使用 snake_case，如 <code>agent_message_chunk</code></td></tr>
+        </tbody>
+      </table>
+      <div class="note"><strong>另外两个高频坑：</strong>没有 <code>.requestPermission()</code> 便捷方法，要用 <code>.onRequest(acp.methods.client.session.requestPermission, handler)</code>；<code>prompt()</code> 直接接收字符串或 <code>ContentBlock[]</code>，不是 <code>{ messages, role }</code> 结构。</div>
+    </div>
+
+    <div class="section">
+      <h3>07 · Web 调试台：先看清 wire，再接入平台</h3>
+<pre><code>Browser  ── WebSocket ──►  server.ts  ── stdio ACP ──►  kiro-cli acp
+   ▲                            │
+   └── 人工批准 / 拒绝权限 ──────┘</code></pre>
+      <p style="margin-top:0.7rem">以下 <code>npm run serve</code> 指的是配套 ACP POC 自建调试台，不是 Kiro 内建命令。打开 <code>http://127.0.0.1:4173</code> 后，可发送 prompt、人工裁决权限并查看 JSON-RPC wire；具体脚本只有在配套项目提供 package.json 时才成立。</p>
+      <div class="note"><strong>安全边界：</strong>调试台没有认证，只应监听 <code>127.0.0.1</code> 并校验 WebSocket Origin；不要端口转发，也不要指向重要项目目录。每个 WebSocket 连接应对应独立 Kiro 子进程和 session，断开时必须回收进程及尚未完成的权限请求。</div>
+    </div>
+
+    <div class="section">
+      <h3>08 · 三种推荐的服务端 Harness 姿势</h3>
+      <h4>1. CI/CD Pipeline 集成</h4>
+      <p>在临时容器或沙箱中 checkout 代码，以受限工作目录启动 ACP；固定 agent/model/effort 执行 lint、测试、修复与验证，采集 tool call 和 stopReason 后生成检查报告、补丁或 PR。只有在隔离且可丢弃环境中才考虑 <code>-a</code>。</p>
+      <h4>2. Code Review Bot</h4>
+      <p>由平台接收 PR 事件，把 base/head diff、仓库规范和定向测试结果送入独立 ACP Session。默认只读并限制文件范围，输出可追踪的行级评论、风险等级和依据；评论发布前做去重、置信度门槛与敏感信息过滤，不让 Bot 直接合并代码。</p>
+      <h4>3. 内部工具后端</h4>
+      <p>在业务 API 后以每租户或每任务隔离的 Kiro 子进程提供代码解释、迁移辅助、文档生成等能力。平台负责 SSO/RBAC、队列、超时、取消、配额和审计；通过 ACP 统一消费事件，通过最小权限 MCP 接入内部系统。</p>
+      <h4>扩展：多 Agent 编排与成本归集</h4>
+      <p>平台还可把 Kiro 作为 planner 或执行节点，统一托管 Session 生命周期、权限策略和事件归并。ACP 本身不提供 API Key Pool 或计费系统；组织应在协议外设计租户鉴权、凭据托管和配额，并记录模型、effort、时长与 stopReason。</p>
+    </div>
+
+    <div class="cta">
+      <strong>🎯 适合人群</strong>
+      适合想把 Kiro 集成到自研研发平台的平台工程师和架构师
+    </div>
+  </div>
+  <div class="footer">Kiro 内部分享系列 · AWS Solutions Architecture · 2026.08</div>
+</div>
+</body>
+</html>

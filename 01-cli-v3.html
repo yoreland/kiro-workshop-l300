@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>为什么 Loop Engineer 首推 CLI</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #f8f6ff; color: #1a1a2e; min-height: 100vh; padding: 2rem; }
+.page { max-width: 900px; margin: 0 auto; background: white; border-radius: 16px; box-shadow: 0 4px 24px rgba(140,79,255,0.08); overflow: hidden; }
+.header { background: linear-gradient(135deg, #232F3E, #3D1B6E); padding: 2.5rem 2.5rem 2rem; color: white; }
+.header h1 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+.header .subtitle { color: #C89CFF; font-size: 0.95rem; }
+.content { padding: 2rem 2.5rem; }
+.section { margin-bottom: 1.5rem; padding: 1.2rem 1.5rem; background: #f8f6ff; border-radius: 10px; border-left: 4px solid #8C4FFF; }
+.section h3 { font-size: 1rem; color: #8C4FFF; margin-bottom: 0.5rem; }
+.section p, .section li { font-size: 0.9rem; color: #4a4a6a; line-height: 1.6; }
+.section ul { padding-left: 1.2rem; margin-top: 0.4rem; }
+pre { background: #1e1e2e; color: #cdd6f4; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; line-height: 1.5; margin: 0.6rem 0; }
+code { font-family: "JetBrains Mono", "Fira Code", monospace; }
+.inline-code { background: #ede9fe; color: #6B3FA0; padding: 0.15em 0.4em; border-radius: 4px; font-size: 0.85em; }
+table { width: 100%; border-collapse: collapse; margin: 0.6rem 0; font-size: 0.85rem; }
+th { background: #f3eeff; color: #6B3FA0; text-align: left; padding: 0.5rem 0.8rem; }
+td { padding: 0.5rem 0.8rem; border-bottom: 1px solid #eee; }
+.badge { display: inline-block; background: #8C4FFF; color: white; font-size: 0.7rem; padding: 0.15em 0.5em; border-radius: 4px; margin-left: 0.3rem; vertical-align: middle; }
+.warn { background: #fff3cd; border-left-color: #ffc107; }
+.warn h3 { color: #856404; }
+.cta { margin-top: 1.5rem; padding: 1rem 1.5rem; background: linear-gradient(135deg, #8C4FFF, #6B3FA0); color: white; border-radius: 10px; font-size: 0.9rem; line-height: 1.5; }
+.cta strong { display: block; margin-bottom: 0.3rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.8; }
+.footer { padding: 1rem 2.5rem; border-top: 1px solid #eee; color: #999; font-size: 0.75rem; text-align: center; }
+@media (max-width: 640px) { body { padding: 0.5rem; } .content { padding: 1.2rem; } pre { font-size: 0.75rem; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <h1>为什么 Loop Engineer 首推 CLI</h1>
+    <div class="subtitle">自动化 · 多 Session 并发 · Context 可控 · V3 实操</div>
+  </div>
+  <div class="content">
+    <div class="section"><h3>💬 当代 CLI 为什么比 IDE 有优势？</h3>
+<p>对 Loop Engineer 而言，关键不是“终端比图形界面酷”，而是 CLI 能把 Agent 工作流变成可组合、可并发、可复现的工程管线；IDE 则更适合可视化编辑与人工审阅。</p>
+<table>
+<tr><th>维度</th><th>CLI</th><th>IDE</th></tr>
+<tr><td>自动化/脚本化能力</td><td><strong>强</strong>：命令可组合、可复现</td><td>偏交互，自动化依赖扩展或 UI</td></tr>
+<tr><td>资源消耗</td><td><strong>低</strong>：无 GUI 开销</td><td>需编辑器与渲染进程</td></tr>
+<tr><td>并发多 Session</td><td><strong>强</strong>：终端、多进程、工作树并行</td><td>多窗口可用，但编排成本较高</td></tr>
+<tr><td>CI/CD 集成</td><td><strong>原生适配</strong>：退出码、stdin/stdout</td><td>不适合 Headless Pipeline</td></tr>
+<tr><td>模型切换速度</td><td><strong>快</strong>：参数或 <code class="inline-code">/model</code></td><td>适合可视化选择</td></tr>
+<tr><td>Context 可控性</td><td><strong>显式</strong>：目录、参数、<code class="inline-code">/context</code></td><td>易用，但隐式引用更多</td></tr>
+</table>
+<p><strong>结论：</strong>CLI 负责高频 Loop 与自动化，IDE 负责可视化 Review，两者不是互斥关系。</p>
+</div>
+<div class="section warn"><h3>✅ 校验基线（2026-08-03）</h3>
+<p>演示机实测：桌面端 <code class="inline-code">kiro 1.0.242</code>，CLI <code class="inline-code">kiro-cli 2.16.0</code>。版本和功能会滚动变化，Workshop 开始前先执行：</p>
+<pre><code>command -v kiro-cli
+kiro-cli --version
+kiro-cli --help-all
+kiro-cli chat --help</code></pre>
+</div>
+
+    <div class="section"><h3>⚠️ 两个入口 — 别搞混</h3>
+<table>
+<tr><th>命令</th><th>本机路径</th><th>本机版本</th><th>用途</th></tr>
+<tr><td><code class="inline-code">kiro</code></td><td>/usr/local/bin/kiro</td><td>1.0.242</td><td>启动桌面 IDE；其帮助不包含 <code class="inline-code">--v3</code> 或 <code class="inline-code">acp</code></td></tr>
+<tr><td><code class="inline-code">kiro-cli</code></td><td>~/.local/bin/kiro-cli</td><td>2.16.0</td><td>终端 Agent，提供 chat、acp、mcp、agent 等命令</td></tr>
+</table>
+<p>这些路径只是当前 macOS 演示机快照；其他安装方式应以 <code class="inline-code">command -v</code> 为准。</p>
+</div>
+
+    <div class="section"><h3>🚀 V3 启动方式</h3>
+<pre><code># 顶层快捷入口
+kiro-cli --v3
+
+# 显式选择 V3 引擎
+kiro-cli chat --agent-engine v3
+
+# 直接进入 V3 Spec 模式
+kiro-cli chat --v3 --mode spec</code></pre>
+<p><code class="inline-code">--agent-engine</code> 当前支持 v1、v2（默认）和 v3；<code class="inline-code">--mode</code> 仅接受 default 或 spec，并用于 V3。V3 与 <code class="inline-code">--legacy-ui</code> 互斥。</p>
+</div>
+
+    <div class="section"><h3>🌿 Tangent：旁路会话 <span class="badge">V3 专属</span></h3>
+<pre><code>/tangent              # 创建自动命名的 tangent-N；在 tangent 内返回上一级
+/tangent &lt;name&gt;       # 创建或切换到命名分支，例如 /tangent auth-debug
+/tangent ls           # 打开会话树可视化选择器
+/tangent root         # 从任意嵌套深度返回主会话</code></pre>
+<p>Tangent 是 <strong>CLI V3 专属功能</strong>，支持命名和任意层级嵌套。每个 tangent 都继承分支点之前的历史，之后的对话与父会话隔离；空会话需先发送一条消息才能创建 tangent。</p>
+<p><strong>边界：</strong>Tangent 隔离的是对话上下文，不会撤销已发生的文件写入、Shell 命令或外部 API 副作用。</p>
+</div>
+
+    <div class="section"><h3>🔍 Context、工具与压缩</h3>
+<pre><code>/context show   # 显示上下文窗口分类占比
+/tools          # 查看逐工具 schema token 估算与权限
+/compact        # 摘要较早对话，腾出上下文空间</code></pre>
+<p><code class="inline-code">/context show</code> 显示 Context files、Tools、Kiro responses、Your prompts 等上下文窗口分类占比；其中 Tools 是汇总类别，不是逐工具 token 明细。需要查看每个工具 schema 的估算 token 数（<code class="inline-code">~Tokens</code>）时使用 <code class="inline-code">/tools</code>。</p>
+<p><code class="inline-code">/compact</code> 是有损摘要：关键约束应先写入项目文档、Spec 或 Steering。模型切换后上下文百分比会重新计算，窗口大小不要写死为 200K。</p>
+</div>
+
+    <div class="section"><h3>📋 经 help 核对的 chat 参数</h3>
+<pre><code>kiro-cli chat [OPTIONS] [INPUT]
+
+--agent &lt;AGENT&gt;             使用指定 Agent
+--model &lt;MODEL&gt;             指定当前账号可用模型 ID
+--effort &lt;EFFORT&gt;           low | medium | high | xhigh | max
+-a, --trust-all-tools       自动批准全部工具（仅限隔离环境）
+--trust-tools &lt;NAMES&gt;       仅信任指定工具；空值表示不预信任
+--no-interactive            不等待用户交互
+-r, --resume                恢复当前目录最近会话
+--resume-id &lt;SESSION_ID&gt;    恢复指定会话
+--resume-picker             交互选择会话（别名 --list）
+-l, --list-sessions         列出当前目录会话
+--list-models               列出当前可用模型
+--require-mcp-startup       MCP 启动失败时以退出码 3 结束
+--agent-engine &lt;ENGINE&gt;     v1 | v2 | v3
+--v3                        启动 V3
+--mode &lt;MODE&gt;               default | spec（V3）</code></pre>
+<p>首个提示词是位置参数 <code class="inline-code">[INPUT]</code>，当前版本没有 <code class="inline-code">--prompt</code>。</p>
+</div>
+
+    <div class="section warn"><h3>💡 自动化注意事项</h3>
+<ul>
+<li>一次性任务使用 <code class="inline-code">kiro-cli chat --no-interactive "提示词"</code>，并检查退出码。</li>
+<li>默认不要在真实仓库使用 <code class="inline-code">--trust-all-tools</code>；优先最小化 <code class="inline-code">--trust-tools</code>。</li>
+<li>需要稳定模型 ID 时先运行 <code class="inline-code">kiro-cli chat --list-models</code>，不要从旧幻灯片复制。</li>
+</ul>
+</div>
+
+    <div class="cta"><strong>🎯 适合人群</strong>适合想掌握 CLI V3、长任务会话管理和安全自动化入口的开发者。</div>
+  </div>
+  <div class="footer">Kiro 内部分享系列 · AWS Solutions Architecture · 2026.08</div>
+</div>
+</body>
+</html>

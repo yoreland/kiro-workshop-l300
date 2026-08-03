@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Spec × PR = 高效交付</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #f8f6ff; color: #1a1a2e; min-height: 100vh; padding: 2rem; }
+.page { max-width: 900px; margin: 0 auto; background: white; border-radius: 16px; box-shadow: 0 4px 24px rgba(140,79,255,0.08); overflow: hidden; }
+.header { background: linear-gradient(135deg, #232F3E, #3D1B6E); padding: 2.5rem 2.5rem 2rem; color: white; }
+.header h1 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+.header .subtitle { color: #C89CFF; font-size: 0.95rem; }
+.content { padding: 2rem 2.5rem; }
+.section { margin-bottom: 1.5rem; padding: 1.2rem 1.5rem; background: #f8f6ff; border-radius: 10px; border-left: 4px solid #8C4FFF; }
+.section h3 { font-size: 1rem; color: #8C4FFF; margin-bottom: 0.5rem; }
+.section p, .section li { font-size: 0.9rem; color: #4a4a6a; line-height: 1.6; }
+.section ul { padding-left: 1.2rem; margin-top: 0.4rem; }
+.section img { max-width: 100%; border-radius: 8px; margin: 0.8rem 0; box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+pre { background: #1e1e2e; color: #cdd6f4; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; line-height: 1.5; margin: 0.6rem 0; }
+code { font-family: "JetBrains Mono", "Fira Code", monospace; }
+.inline-code { background: #ede9fe; color: #6B3FA0; padding: 0.15em 0.4em; border-radius: 4px; font-size: 0.85em; }
+table { width: 100%; border-collapse: collapse; margin: 0.6rem 0; font-size: 0.85rem; }
+th { background: #f3eeff; color: #6B3FA0; text-align: left; padding: 0.5rem 0.8rem; }
+td { padding: 0.5rem 0.8rem; border-bottom: 1px solid #eee; }
+.badge { display: inline-block; background: #8C4FFF; color: white; font-size: 0.7rem; padding: 0.15em 0.5em; border-radius: 4px; margin-left: 0.3rem; vertical-align: middle; }
+.warn { background: #fff3cd; border-left-color: #ffc107; }
+.warn h3 { color: #856404; }
+.cta { margin-top: 1.5rem; padding: 1rem 1.5rem; background: linear-gradient(135deg, #8C4FFF, #6B3FA0); color: white; border-radius: 10px; font-size: 0.9rem; line-height: 1.5; }
+.cta strong { display: block; margin-bottom: 0.3rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.8; }
+.footer { padding: 1rem 2.5rem; border-top: 1px solid #eee; color: #999; font-size: 0.75rem; text-align: center; }
+@media (max-width: 640px) { body { padding: 0.5rem; } .content { padding: 1.2rem; } pre { font-size: 0.75rem; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <h1>Spec × PR = 高效交付</h1>
+    <div class="subtitle">Parallel Execution · Correctness · 结构化落地</div>
+  </div>
+  <div class="content">
+    <div class="section"><h3>💬 Spec 是否可以不那么有侵入性？如何巧用 Spec 实现高效交付？</h3>
+<p>可以：不要求每次小改都走完整流程，只为重要 PR 建立同名 Spec，并把可独立验证的任务分派到多个 Session 或工作树并发实施。</p>
+<pre><code>┌────┐   ┌──────────────┐   ┌─────────────────────┐   ┌────────┐   ┌───────┐
+│ PR │ → │ 同名 Spec    │ → │ 并发实现 A / B / C  │ → │ Review │ → │ Merge │
+└────┘   │ Req/Design/  │   │ 独立任务 + 独立验证 │   └────────┘   └───────┘
+         │ Tasks        │   └─────────────────────┘
+         └──────────────┘</code></pre>
+<table>
+<tr><th>核心价值</th><th>落地方式</th></tr>
+<tr><td><strong>Parallel Execution</strong></td><td>把 <code class="inline-code">tasks.md</code> 拆成边界清晰的任务，由多个 Spec/Session 并发执行，最终统一集成。</td></tr>
+<tr><td><strong>Correctness</strong></td><td>用 Requirements → Design → Tasks 的链路持续检查需求、设计与实现是否对齐。</td></tr>
+<tr><td><strong>结构化落地</strong></td><td>重要 PR 创建同名 Spec，放入 <code class="inline-code">.kiro/specs/</code> 并 check-in repo，作为可评审的交付记录。</td></tr>
+</table>
+<p>并发的是无冲突任务，不是跳过依赖关系；合并前仍需统一测试、Review 和回滚检查。</p>
+</div>
+<div class="section warn"><h3>✅ CLI V3 Spec 入口与完整命令</h3>
+<pre><code># 启动 V3 Spec 模式
+kiro-cli chat --v3 --mode spec</code></pre>
+<table>
+<tr><th>命令</th><th>作用</th></tr>
+<tr><td><code class="inline-code">/spec</code></td><td>列出工作区中已有的 Specs，并选择一个</td></tr>
+<tr><td><code class="inline-code">/spec new &lt;name&gt;</code></td><td>新建 Spec，进入交互式需求阶段</td></tr>
+<tr><td><code class="inline-code">/spec &lt;name&gt;</code></td><td>从上次停止的位置恢复已有 Spec</td></tr>
+<tr><td><code class="inline-code">/spec run &lt;name&gt;</code></td><td>自主执行该 Spec 实施计划中的全部任务</td></tr>
+</table>
+<p><code class="inline-code">/spec run &lt;name&gt;</code> 会先验证 <code class="inline-code">tasks.md</code> 是否存在，再按顺序执行并在任务之间验证；执行过程可以中断。</p>
+</div>
+
+    <div class="section"><h3>🖥️ 三种 Spec 类型</h3>
+<p><code class="inline-code">/spec new &lt;name&gt;</code> 会询问要创建的类型，官方提供三种选择：</p>
+<table>
+<tr><th>类型</th><th>适用场景</th></tr>
+<tr><td><strong>Build a Feature</strong></td><td>结构化需求、设计和实施任务</td></tr>
+<tr><td><strong>Fix a Bug</strong></td><td>调查问题、分析根因并完成修复</td></tr>
+<tr><td><strong>Quick Spec</strong></td><td>不进行完整需求形式化的轻量规划</td></tr>
+</table>
+<img src="img/ask_kiro_panel.png" alt="Kiro IDE 中 Spec workflow 入口">
+</div>
+
+    <div class="section"><h3>🔄 交互式 Workshop 流程</h3>
+<ol style="padding-left:1.2rem;color:#4a4a6a;font-size:0.9rem;line-height:1.7">
+<li>输入 <code class="inline-code">/spec new &lt;name&gt;</code>，选择 Build a Feature、Fix a Bug 或 Quick Spec。</li>
+<li>回答 CLI 关于 Spec 覆盖内容的提问；输入的描述会成为需求阶段的事实依据。</li>
+<li>评审 <code class="inline-code">requirements.md</code>：使用可测试的验收条件，补充异常、权限、兼容和性能要求。</li>
+<li>评审 <code class="inline-code">design.md</code>：明确接口、数据流、迁移、可观测性、安全和回滚。</li>
+<li>评审 <code class="inline-code">tasks.md</code>：确保每项任务可独立验证，并写明测试和完成定义。</li>
+<li>使用 <code class="inline-code">/spec &lt;name&gt;</code> 恢复流程，或在检查 Git 工作树后用 <code class="inline-code">/spec run &lt;name&gt;</code> 执行；过程中继续审阅 diff 和测试结果。</li>
+</ol>
+</div>
+
+    <div class="section"><h3>📂 当前实测产物示例</h3>
+<img src="img/spec_files.png" alt="Spec 完成后的实际文件结构" style="max-width: 400px;">
+<pre><code>.kiro/specs/auth-middleware/
+├── .config.kiro       # Spec 元数据（实现细节，勿手工假定字段稳定）
+├── requirements.md    # 需求与验收条件
+├── design.md          # 技术设计
+└── tasks.md           # 任务清单</code></pre>
+<p>本机历史 Spec 确认存在上述四类文件，但这只是当前版本产物，不代表永久 schema。文件只有被 Git 跟踪并提交后才会成为仓库设计历史。</p>
+</div>
+
+    <div class="section"><h3>🧪 一个高质量需求提示词</h3>
+<pre><code>目标：为 Express API 增加 JWT 认证与 RBAC。
+非目标：本期不实现 SSO 和 Token 签发。
+约束：Node 20、TypeScript strict、兼容现有路由。
+验收：缺失/过期/签名错误返回 401；权限不足返回 403；
+      单元测试覆盖关键分支；不得在日志中输出 Token。</code></pre>
+<p>比“一句话生成全部文档”更重要的是逐阶段人工确认。Spec 可能包含内部架构和业务信息，提交前按团队数据分级策略审查。</p>
+</div>
+
+    <div class="section warn"><h3>⚡ 执行与维护注意事项</h3>
+<ul>
+<li>Spec 不会天然与代码“实时同步”；实现变化后需要人工或 Agent 回写并评审。</li>
+<li>不要承诺固定 5–10 分钟完成；耗时取决于需求复杂度和评审深度。</li>
+<li>批量执行任务前建立分支/检查点，保留工具审批，运行针对性测试并准备回滚。</li>
+<li>团队应约定哪些 Spec 文件提交 Git，避免提交 session、日志、凭据或个人路径。</li>
+</ul>
+</div>
+
+    <div class="cta"><strong>🎯 适合人群</strong>适合希望把可评审需求、设计和任务拆解嵌入代码仓库的工程师与 Tech Lead。</div>
+  </div>
+  <div class="footer">Kiro 内部分享系列 · AWS Solutions Architecture · 2026.08</div>
+</div>
+</body>
+</html>

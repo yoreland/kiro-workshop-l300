@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiro Workshop · 携程/去哪儿开发者分享系列</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #f8f6ff; color: #1a1a2e; min-height: 100vh; padding: 2rem; }
+.page { max-width: 800px; margin: 0 auto; }
+.header { background: linear-gradient(135deg, #232F3E, #3D1B6E); padding: 3rem 2.5rem; color: white; border-radius: 16px 16px 0 0; text-align: center; }
+.header h1 { font-size: 2rem; margin-bottom: 0.5rem; }
+.header .subtitle { color: #C89CFF; font-size: 1rem; }
+.cards { padding: 1.5rem; background: white; border-radius: 0 0 16px 16px; box-shadow: 0 4px 24px rgba(140,79,255,0.08); }
+.card { display: block; padding: 1.2rem 1.5rem; margin-bottom: 1rem; background: #f8f6ff; border-radius: 10px; border-left: 4px solid #8C4FFF; text-decoration: none; color: inherit; transition: transform 0.15s, box-shadow 0.15s; }
+.card:hover { transform: translateX(4px); box-shadow: 0 2px 12px rgba(140,79,255,0.15); }
+.card .num { color: #8C4FFF; font-weight: 700; font-size: 0.85rem; }
+.card .title { font-size: 1.1rem; font-weight: 600; margin: 0.3rem 0; color: #232F3E; }
+.card .desc { font-size: 0.85rem; color: #6a6a8a; }
+.footer { text-align: center; padding: 1.5rem; color: #999; font-size: 0.8rem; }
+.badge { display: inline-block; background: #8C4FFF; color: white; font-size: 0.7rem; padding: 0.2em 0.5em; border-radius: 4px; margin-left: 0.5rem; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <h1>🚀 Kiro Workshop</h1>
+    <div class="subtitle">携程/去哪儿开发者分享系列 · 2026.08 · AWS Solutions Architecture</div>
+  </div>
+  <div class="cards">
+    <a class="card" href="01-cli-v3.html">
+      <div class="num">Topic 01</div>
+      <div class="title">为什么 Loop Engineer 首推 CLI <span class="badge">核心</span></div>
+      <div class="desc">CLI vs IDE 架构优势 · V3 入口 · Tangent · Context 管理</div>
+    </a>
+    <a class="card" href="02-model-selection.html">
+      <div class="num">Topic 02</div>
+      <div class="title">模型选择方法论 <span class="badge">实测</span></div>
+      <div class="desc">8 模型对比 · GPT-5.6 三兄弟 · Credit 经济学 · 选型决策树</div>
+    </a>
+    <a class="card" href="03-hooks.html">
+      <div class="num">Topic 03</div>
+      <div class="title">Hooks：企业级 Harness 集成</div>
+      <div class="desc">JSON Schema v1 · 触发器 × Action 矩阵 · 安全实践</div>
+    </a>
+    <a class="card" href="04-spec-pr.html">
+      <div class="num">Topic 04</div>
+      <div class="title">Spec × PR = 高效交付</div>
+      <div class="desc">非侵入式 Spec · 并发执行 · 结构化落地 · check-in repo</div>
+    </a>
+    <a class="card" href="05-faq-tips.html">
+      <div class="num">Topic 05</div>
+      <div class="title">Kiro FAQ + 效率小技巧</div>
+      <div class="desc">Editor Actions · IDE/CLI 统一配置 · .kiro/ 全景 · 常见问题</div>
+    </a>
+    <a class="card" href="06-acp-harness.html">
+      <div class="num">Topic 06</div>
+      <div class="title">ACP 服务端 Harness <span class="badge">平台</span></div>
+      <div class="desc">双向协议 · 五步集成 · CI/CD / Code Review / 内部工具</div>
+    </a>
+    <a class="card" href="07-non-dev.html">
+      <div class="num">Topic 07</div>
+      <div class="title">Non-Dev：非技术人员实操</div>
+      <div class="desc">Steering · MCP · Agentic Chat · Powers · Excel/设计/写作</div>
+    </a>
+  </div>
+  <div class="footer">
+    Kiro 内部分享系列 · AWS Solutions Architecture · 夏宁 · 2026.08<br>
+    所有命令经 kiro-cli 2.16.0 + Kiro IDE 1.0.242 实测验证 · 官方文档交叉校验
+  </div>
+</div>
+</body>
+</html>

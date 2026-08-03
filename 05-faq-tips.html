@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiro FAQ + 效率小技巧</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #f8f6ff; color: #1a1a2e; min-height: 100vh; padding: 2rem; }
+.page { max-width: 900px; margin: 0 auto; background: white; border-radius: 16px; box-shadow: 0 4px 24px rgba(140,79,255,0.08); overflow: hidden; }
+.header { background: linear-gradient(135deg, #232F3E, #3D1B6E); padding: 2.5rem 2.5rem 2rem; color: white; }
+.header h1 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+.header .subtitle { color: #C89CFF; font-size: 0.95rem; }
+.content { padding: 2rem 2.5rem; }
+.section { margin-bottom: 1.5rem; padding: 1.2rem 1.5rem; background: #f8f6ff; border-radius: 10px; border-left: 4px solid #8C4FFF; }
+.section h3 { font-size: 1rem; color: #8C4FFF; margin-bottom: 0.5rem; }
+.section p, .section li { font-size: 0.9rem; color: #4a4a6a; line-height: 1.6; }
+.section ul { padding-left: 1.2rem; margin-top: 0.4rem; }
+.section img { max-width: 100%; border-radius: 8px; margin: 0.8rem 0; box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+pre { background: #1e1e2e; color: #cdd6f4; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; line-height: 1.5; margin: 0.6rem 0; }
+code { font-family: "JetBrains Mono", "Fira Code", monospace; }
+.inline-code { background: #ede9fe; color: #6B3FA0; padding: 0.15em 0.4em; border-radius: 4px; font-size: 0.85em; }
+table { width: 100%; border-collapse: collapse; margin: 0.6rem 0; font-size: 0.85rem; }
+th { background: #f3eeff; color: #6B3FA0; text-align: left; padding: 0.5rem 0.8rem; }
+td { padding: 0.5rem 0.8rem; border-bottom: 1px solid #eee; }
+.badge { display: inline-block; background: #8C4FFF; color: white; font-size: 0.7rem; padding: 0.15em 0.5em; border-radius: 4px; margin-left: 0.3rem; vertical-align: middle; }
+.warn { background: #fff3cd; border-left-color: #ffc107; }
+.warn h3 { color: #856404; }
+.cta { margin-top: 1.5rem; padding: 1rem 1.5rem; background: linear-gradient(135deg, #8C4FFF, #6B3FA0); color: white; border-radius: 10px; font-size: 0.9rem; line-height: 1.5; }
+.cta strong { display: block; margin-bottom: 0.3rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.8; }
+.footer { padding: 1rem 2.5rem; border-top: 1px solid #eee; color: #999; font-size: 0.75rem; text-align: center; }
+@media (max-width: 640px) { body { padding: 0.5rem; } .content { padding: 1.2rem; } pre { font-size: 0.75rem; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <h1>Kiro FAQ + 效率小技巧</h1>
+    <div class="subtitle">IDE/CLI 双入口 · Editor Actions · 配置迁移 · MCP · FAQ</div>
+  </div>
+  <div class="content">
+    <div class="section"><h3>💬 Kiro 有哪些你可能遗漏的效率提升小技巧？</h3>
+<p>高效用法不是只记快捷键，而是根据任务选择入口、复用项目资产，并把重复操作变成可验证的命令或配置。</p>
+<table>
+<tr><th>需求</th><th>最快入口</th><th>效率抓手</th></tr>
+<tr><td>选中代码即时处理</td><td>IDE</td><td>Editor Actions / Ask Kiro</td></tr>
+<tr><td>长任务与多 Session</td><td>CLI</td><td>V3、resume、tangent</td></tr>
+<tr><td>团队知识复用</td><td>IDE + CLI</td><td>项目 <code class="inline-code">.kiro/</code> 资产</td></tr>
+<tr><td>工具与平台连接</td><td>CLI</td><td>MCP 管理命令、ACP</td></tr>
+</table>
+</div>
+<div class="section warn"><h3>✅ 证据边界</h3>
+<p>以下 Editor Actions 和 workflow 由当前 Kiro 1.0.242 截图确认。快捷键可能被用户、系统或扩展覆盖，应在 <strong>Keyboard Shortcuts</strong> 中按命令名搜索，不把某组键位当作所有机器的固定契约。</p>
+</div>
+
+    <div class="section"><h3>⚡ Editor Actions</h3>
+<p>选中代码后，右键 → <strong>Kiro</strong>：</p>
+<img src="img/editor_actions_menu.png" alt="Kiro Editor Actions 右键菜单">
+<ul>
+<li><strong>Ask Kiro</strong> — 携带选中代码自由提问</li>
+<li><strong>Fix Grammar / Spelling</strong> — 修正文案</li>
+<li><strong>Write Comments / Docstring</strong> — 生成注释或文档注释</li>
+<li><strong>Fix / Optimize this Code</strong> — 给出修复或优化</li>
+</ul>
+<p>接受修改前必须审阅 diff 并运行测试；“Optimize” 不等于性能一定提升。</p>
+</div>
+
+    <div class="section"><h3>🧭 Ask Kiro 与 Workflow</h3>
+<img src="img/ask_kiro_panel.png" alt="Ask Kiro 面板 — 选中代码自动附带引用">
+<p>面板会显示代码引用范围；发送前检查是否误带密钥、客户数据或无关文件。截图可见 Spec、Plan、Bug Fix、Quick Spec，具体入口以当前版本 UI 为准。</p>
+</div>
+
+    <div class="section"><h3>🔍 搜索与 Session</h3>
+<ul>
+<li><code class="inline-code">Cmd+Shift+F</code> 通常是 macOS 下工作区文本搜索，支持大小写、整词、正则和 include/exclude glob。</li>
+<li>Chat 面板截图可见 Session tab 和 New Session；切换任务时新建会话，减少上下文串扰。</li>
+<li>不要声称全局文本搜索会搜索聊天 Session；工作区搜索与会话管理是两套入口。</li>
+</ul>
+</div>
+
+    <div class="section"><h3>🪝 Guided Hook 创建</h3>
+<img src="img/kiro_sidebar_full.png" alt="Kiro IDE 侧边栏中的 Agent Hooks 入口">
+<p>侧边栏可通过 guided flow 或 Ask Kiro 创建 Hook。创建后检查 <code class="inline-code">.kiro/hooks/</code> 实际文件，默认禁用高风险命令并做一次最小触发测试。第三方全局模板扩展不属于 IDE 内建能力。</p>
+</div>
+
+    <div class="section"><h3>⌨️ 快捷键核对方法</h3>
+<table>
+<tr><th>操作</th><th>可靠做法</th></tr>
+<tr><td>命令面板</td><td>macOS 常见默认值为 Cmd+Shift+P；以当前键位设置为准</td></tr>
+<tr><td>工作区搜索</td><td>macOS 常见默认值为 Cmd+Shift+F</td></tr>
+<tr><td>Kiro Chat / Inline / Quick Actions</td><td>在 Keyboard Shortcuts 中搜索 Kiro 命令 ID，现场确认后再演示</td></tr>
+</table>
+<p>原稿中的 Cmd+I、Cmd+Shift+I、Cmd+. 未取得当前安装的命令 ID 证据，因此不再作为固定 Kiro 快捷键发布。</p>
+</div>
+
+    <div class="section"><h3>🛠️ 可验证的编辑器设置</h3>
+<pre><code>{
+  // settings.json 使用 JSONC
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 1000,
+  "terminal.integrated.defaultProfile.osx": "zsh",
+
+  // 第三方 VinnyXu.kiro-hooks-init 0.6.0；必须是绝对路径
+  "kiroHooksInit.templateDir": "/Users/yourname/.kiro/hooks"
+}</code></pre>
+<p>自动保存可能反复触发 PostFileSave Hook。原稿中的 <code class="inline-code">kiro.chat.defaultModel</code> 未在当前设置中验证；CLI 的默认模型属于 <code class="inline-code">~/.kiro/settings/cli.json</code>，不能直接当作 IDE setting。</p>
+</div>
+
+    <div class="section"><h3>💡 IDE 与 CLI 配合</h3>
+<ul>
+<li>交互长任务：在项目根目录运行 <code class="inline-code">kiro-cli chat</code> 或 <code class="inline-code">kiro-cli --v3</code>。</li>
+<li>一次性检查：<code class="inline-code">kiro-cli chat --no-interactive "审查当前 diff，并只输出问题"</code>。</li>
+<li>Steering、Spec、Hook 是否能跨版本共享，应逐类验证；不要把整个 <code class="inline-code">~/.kiro/</code> 提交或复制。</li>
+</ul>
+</div>
+
+    <div class="section"><h3>🔀 IDE / CLI 两个入口怎么选？</h3>
+<table>
+<tr><th>入口</th><th>当前实测版本</th><th>优势</th><th>典型任务</th></tr>
+<tr><td><code class="inline-code">kiro</code> 桌面 IDE</td><td>1.0.242</td><td>可视化编辑、代码选择、diff 与 guided flow</td><td>日常编码、人工 Review、Spec/Hook 可视化管理</td></tr>
+<tr><td><code class="inline-code">kiro-cli</code></td><td>2.16.0</td><td>脚本化、多 Session、Headless 与协议集成</td><td>长任务、自动化、CI/CD、ACP/MCP 管理</td></tr>
+</table>
+<p>版本只是 2026-08-03 演示机快照。<code class="inline-code">kiro</code> 与 <code class="inline-code">kiro-cli</code> 是两个入口；先用 <code class="inline-code">command -v</code> 和各自 <code class="inline-code">--help</code> 核对本机能力。</p>
+</div>
+
+    <div class="section"><h3>📂 .kiro/ 目录：共享资产不等于整目录共享</h3>
+<img src="img/kiro_directory.png" alt="~/.kiro/ 全局目录结构" style="max-width: 320px;">
+<table>
+<tr><th>位置</th><th>内容与治理建议</th></tr>
+<tr><td><code class="inline-code">&lt;project&gt;/.kiro/</code></td><td>Steering、Specs、Hooks、Agents、项目设置等；逐类验证并经团队评审后提交。</td></tr>
+<tr><td><code class="inline-code">~/.kiro/</code></td><td>还可能包含 sessions、logs、tasks、extensions、workspace-roots 等运行时或私有数据；不要整体复制或提交。</td></tr>
+</table>
+<p>IDE 侧边栏中的 Specs、Agent Hooks、Steering &amp; Skills、MCP Servers 证明这些功能有入口，但不代表 <code class="inline-code">~/.kiro/</code> 的每个子目录都是稳定公共 API。</p>
+</div>
+
+    <div class="section"><h3>⬆️ /upgrade-agent：从旧配置迁移到 Universal Agent</h3>
+<pre><code># 在 V3 session 内执行
+/upgrade-agent
+/upgrade-agent run
+/upgrade-agent diagnostics</code></pre>
+<ul>
+<li>扫描工作区 <code class="inline-code">.kiro/agents/</code> 与全局 <code class="inline-code">~/.kiro/agents/</code>，只列出需要升级的配置。</li>
+<li>目标是升级为 V2 + V3 通用配置，并非生成仅支持 V3 的配置；修改前会创建 <code class="inline-code">.json.bak</code>。</li>
+<li>升级后用 diagnostics 检查 capability tags、permissions、hooks 转换和警告，并对关键行为做回归测试。</li>
+<li><code class="inline-code">kiro-cli agent migrate</code> 是 profile → agent 迁移，不等同于 <code class="inline-code">/upgrade-agent</code>。</li>
+</ul>
+</div>
+
+    <div class="section"><h3>🔌 MCP 管理命令速查</h3>
+<pre><code>kiro-cli mcp --help     # 核对当前版本命令和参数
+kiro-cli mcp add        # 添加 MCP Server
+kiro-cli mcp list       # 列出配置
+kiro-cli mcp status     # 检查启动与连接状态</code></pre>
+<p>MCP 配置常见于项目或全局的 <code class="inline-code">.kiro/settings/mcp.json</code>。服务端可能执行本机命令或访问外部系统，应固定版本、最小化环境变量与权限，并在团队仓库中像代码一样评审。</p>
+</div>
+
+    <div class="section"><h3>❓ 常见问题 FAQ</h3>
+<table>
+<tr><th>问题</th><th>答案</th></tr>
+<tr><td>IDE 和 CLI 会自动共享所有配置吗？</td><td>不会。项目 Steering、Spec、Hook 等可能共享，但必须逐类、逐版本验证；用户目录不能视为统一契约。</td></tr>
+<tr><td>为什么快捷键和演示不一致？</td><td>键位可能被系统、用户或扩展覆盖；在 Keyboard Shortcuts 中按 Kiro 命令名现场查询。</td></tr>
+<tr><td>如何减少不同任务之间的上下文串扰？</td><td>任务切换时新建 Session；CLI 长任务使用独立目录/工作树，并用 <code class="inline-code">/context show</code> 检查上下文。</td></tr>
+<tr><td>能否默认开启 <code class="inline-code">--trust-all-tools</code>？</td><td>不建议。真实仓库使用最小工具信任；只有隔离、可丢弃环境才考虑全量自动批准。</td></tr>
+<tr><td>MCP 启动失败怎么排查？</td><td>先运行 <code class="inline-code">kiro-cli mcp status</code>，再核对命令路径、环境变量、日志与配置作用域；自动化可使用 <code class="inline-code">--require-mcp-startup</code> 让失败显式退出。</td></tr>
+<tr><td>什么时候该用 Spec？</td><td>跨模块、需协作或重要 PR 使用完整 Spec；小修复可用 Quick Spec 或直接任务，避免流程过重。</td></tr>
+</table>
+</div>
+
+    <div class="cta"><strong>🎯 适合人群</strong>适合日常使用 Kiro IDE、重视可验证快捷操作与安全上下文管理的开发者。</div>
+  </div>
+  <div class="footer">Kiro 内部分享系列 · AWS Solutions Architecture · 2026.08</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Kiro 桌面 IDE 面向非技术人员的实操指南：Steering、MCP、Agentic Chat、Powers、Agent Skills 与真实场景。">
+<title>Kiro for Non-Dev：非技术人员的 AI IDE 实操</title>
+<style>
+:root {
+  --ink: #19152b;
+  --muted: #625c78;
+  --purple: #8c4fff;
+  --purple-dark: #5f2b96;
+  --purple-soft: #f4efff;
+  --purple-line: #ded0ff;
+  --paper: #ffffff;
+  --canvas: #f7f4ff;
+  --green: #16a36a;
+  --amber: #b7791f;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  min-height: 100vh;
+  padding: 2rem;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 8% 6%, rgba(140,79,255,.14), transparent 24rem),
+    #f7f4ff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+}
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--paper);
+  border: 1px solid rgba(140,79,255,.10);
+  border-radius: 20px;
+  box-shadow: 0 18px 60px rgba(72,36,120,.10);
+}
+.header {
+  position: relative;
+  overflow: hidden;
+  padding: 3rem 3rem 2.6rem;
+  color: #fff;
+  background: linear-gradient(130deg, #202c3b 0%, #3d1b6e 58%, #7136b3 100%);
+}
+.header::after {
+  content: "";
+  position: absolute;
+  right: -70px;
+  bottom: -105px;
+  width: 310px;
+  height: 310px;
+  border: 48px solid rgba(255,255,255,.06);
+  border-radius: 50%;
+}
+.eyebrow {
+  display: inline-flex;
+  gap: .45rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding: .34rem .68rem;
+  color: #eadcff;
+  background: rgba(255,255,255,.10);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.header h1 {
+  position: relative;
+  z-index: 1;
+  max-width: 760px;
+  margin-bottom: .75rem;
+  font-size: clamp(1.9rem, 4vw, 2.65rem);
+  line-height: 1.18;
+  letter-spacing: -.02em;
+}
+.subtitle {
+  position: relative;
+  z-index: 1;
+  color: #d8bbff;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.content { padding: 2.4rem 3rem 2.7rem; }
+.question {
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  gap: 1.5rem;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #fbf9ff, #f0e8ff);
+  border: 1px solid var(--purple-line);
+  border-radius: 14px;
+}
+.question-label {
+  display: block;
+  margin-bottom: .55rem;
+  color: var(--purple-dark);
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+.question h2 { font-size: 1.32rem; line-height: 1.45; }
+.question p { margin-top: .65rem; color: var(--muted); font-size: .9rem; line-height: 1.65; }
+.answer {
+  padding: 1rem 1.1rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+  border-radius: 12px;
+  font-size: .92rem;
+  line-height: 1.65;
+}
+.answer strong { display: block; margin-bottom: .25rem; font-size: 1.05rem; }
+.section-title {
+  display: flex;
+  gap: .7rem;
+  align-items: center;
+  margin: 2rem 0 1rem;
+  font-size: 1.13rem;
+}
+.section-title .num {
+  display: grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  place-items: center;
+  color: #fff;
+  background: var(--purple);
+  border-radius: 8px;
+  font-size: .74rem;
+}
+.matrix-wrap { overflow-x: auto; border: 1px solid var(--purple-line); border-radius: 12px; }
+table { width: 100%; min-width: 690px; border-collapse: collapse; font-size: .81rem; }
+th, td { padding: .72rem .65rem; text-align: center; border-right: 1px solid #eee9f7; border-bottom: 1px solid #eee9f7; }
+th:last-child, td:last-child { border-right: 0; }
+tr:last-child td { border-bottom: 0; }
+th { color: var(--purple-dark); background: var(--purple-soft); font-size: .76rem; }
+th:first-child, td:first-child { width: 24%; text-align: left; font-weight: 700; }
+.dot { display: inline-grid; width: 1.45rem; height: 1.45rem; place-items: center; border-radius: 50%; font-size: .78rem; font-weight: 900; }
+.dot.primary { color: #fff; background: var(--purple); }
+.dot.support { color: var(--purple-dark); background: #e8dcff; }
+.dot.none { color: #bbb6c5; background: #f2f0f5; }
+.legend { margin-top: .65rem; color: var(--muted); font-size: .76rem; }
+.legend span { margin-right: .8rem; white-space: nowrap; }
+.flow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .65rem;
+  margin-top: 1rem;
+}
+.flow-step { position: relative; padding: .9rem; background: #faf8ff; border: 1px solid #e8def9; border-radius: 10px; }
+.flow-step:not(:last-child)::after { content: "→"; position: absolute; z-index: 2; top: 50%; right: -.66rem; color: var(--purple); font-weight: 800; transform: translateY(-50%); }
+.flow-step b { display: block; margin-bottom: .25rem; color: var(--purple-dark); font-size: .82rem; }
+.flow-step span { color: var(--muted); font-size: .75rem; line-height: 1.5; }
+.capabilities { display: grid; grid-template-columns: repeat(2, 1fr); gap: .85rem; }
+.card {
+  min-height: 180px;
+  padding: 1.2rem 1.25rem;
+  background: #fbfaff;
+  border: 1px solid #e8def9;
+  border-radius: 12px;
+  border-top: 3px solid var(--purple);
+}
+.card.wide { grid-column: 1 / -1; min-height: auto; }
+.card-head { display: flex; gap: .7rem; align-items: flex-start; margin-bottom: .7rem; }
+.icon { display: grid; flex: 0 0 2rem; width: 2rem; height: 2rem; place-items: center; background: #e9dcff; border-radius: 8px; }
+.card h3 { color: var(--purple-dark); font-size: .97rem; }
+.card .tag { display: inline-block; margin-top: .2rem; color: #7a708c; font-size: .68rem; }
+.card p, .card li { color: var(--muted); font-size: .82rem; line-height: 1.62; }
+.card ul { padding-left: 1.1rem; }
+.card .demo {
+  margin-top: .75rem;
+  padding-top: .65rem;
+  border-top: 1px dashed #d9caef;
+  color: #4d4265;
+  font-size: .78rem;
+}
+.card .demo strong { color: var(--purple-dark); }
+.correction {
+  margin-top: .7rem;
+  padding: .65rem .75rem;
+  color: #6f5120;
+  background: #fff8e8;
+  border-radius: 8px;
+  font-size: .75rem;
+  line-height: 1.55;
+}
+.scenarios { display: grid; grid-template-columns: repeat(3, 1fr); gap: .85rem; }
+.scenario { overflow: hidden; border: 1px solid #e7ddf7; border-radius: 12px; background: #fff; }
+.scenario-top { padding: 1rem; color: #fff; background: linear-gradient(135deg, #7136b3, #9b63ef); }
+.scenario-top span { font-size: 1.4rem; }
+.scenario-top h3 { margin-top: .4rem; font-size: .92rem; }
+.scenario-body { padding: 1rem; }
+.steps { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .75rem; }
+.steps span { padding: .25rem .45rem; color: var(--purple-dark); background: var(--purple-soft); border-radius: 5px; font-size: .68rem; }
+.scenario p { color: var(--muted); font-size: .78rem; line-height: 1.58; }
+.notice {
+  margin-top: 2rem;
+  padding: 1.2rem 1.35rem;
+  background: #fffaf0;
+  border: 1px solid #f2ddb4;
+  border-left: 4px solid #e0a126;
+  border-radius: 10px;
+}
+.notice h3 { margin-bottom: .55rem; color: #79510f; font-size: .95rem; }
+.notice li { margin: .28rem 0; color: #6f6047; font-size: .8rem; line-height: 1.55; }
+.cta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1.4rem;
+  padding: 1.2rem 1.35rem;
+  color: #fff;
+  background: linear-gradient(135deg, #8c4fff, #5f2b96);
+  border-radius: 12px;
+}
+.cta-icon { font-size: 1.6rem; }
+.cta strong { display: block; margin-bottom: .25rem; font-size: .78rem; letter-spacing: .08em; }
+.cta p { color: #f0e7ff; font-size: .86rem; line-height: 1.55; }
+.footer { padding: 1rem 2rem; color: #938da0; background: #fcfbff; border-top: 1px solid #eee9f5; text-align: center; font-size: .72rem; }
+@media (max-width: 760px) {
+  body { padding: .6rem; }
+  .header, .content { padding: 1.5rem; }
+  .question { grid-template-columns: 1fr; }
+  .capabilities, .scenarios { grid-template-columns: 1fr; }
+  .card.wide { grid-column: auto; }
+  .flow { grid-template-columns: 1fr 1fr; }
+  .flow-step::after { display: none; }
+}
+@media (max-width: 430px) {
+  .header h1 { font-size: 1.7rem; }
+  .flow { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="header">
+    <div class="eyebrow">KIRO DESKTOP IDE · NON-DEV</div>
+    <h1>Kiro for Non-Dev：非技术人员的 AI IDE 实操</h1>
+    <p class="subtitle">Steering 定制 · MCP 工具连接 · Agentic Chat · Powers 扩展 · 真实场景演示</p>
+  </header>
+
+  <div class="content">
+    <section class="question" aria-labelledby="opening-question">
+      <div>
+        <span class="question-label">问题 / WHY IT MATTERS</span>
+        <h2 id="opening-question">非技术人员真的能用 AI IDE 吗？不写代码也能受益？</h2>
+        <p>视频用表格分析、图形生成和会议提案写作证明：IDE 不只是“写代码的地方”，也可以成为读取本地文件、连接工具并交付业务成果的自然语言工作台。</p>
+      </div>
+      <div class="answer">
+        <strong>可以，关键不是先学编程，而是说清目标。</strong>
+        Kiro 用 Agentic Chat 接收需求，用 Steering 与 Skills 理解背景和流程，再通过 MCP 与 Powers 扩展能力；用户保留工具调用审批与结果复核责任。
+      </div>
+    </section>
+
+    <h2 class="section-title"><span class="num">01</span>场景 × 能力矩阵</h2>
+    <div class="matrix-wrap">
+      <table aria-label="非技术场景与 Kiro 功能矩阵">
+        <thead>
+          <tr><th>非技术场景</th><th>Steering</th><th>MCP Servers</th><th>Agentic Chat</th><th>Powers</th><th>Agent Skills</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Excel 数据理解</td><td><span class="dot support" aria-label="辅助能力">◐</span></td><td><span class="dot none" aria-label="非必要">—</span></td><td><span class="dot primary" aria-label="核心能力">●</span></td><td><span class="dot none" aria-label="非必要">—</span></td><td><span class="dot support" aria-label="辅助能力">◐</span></td></tr>
+          <tr><td>Excalidraw 设计</td><td><span class="dot support" aria-label="辅助能力">◐</span></td><td><span class="dot primary" aria-label="核心能力">●</span></td><td><span class="dot primary" aria-label="核心能力">●</span></td><td><span class="dot support" aria-label="辅助能力">◐</span></td><td><span class="dot none" aria-label="非必要">—</span></td></tr>
+          <tr><td>CFP 提案写作</td><td><span class="dot support" aria-label="辅助能力">◐</span></td><td><span class="dot none" aria-label="非必要">—</span></td><td><span class="dot primary" aria-label="核心能力">●</span></td><td><span class="dot support" aria-label="辅助能力">◐</span></td><td><span class="dot primary" aria-label="核心能力">●</span></td></tr>
+          <tr><td>项目资料审阅</td><td><span class="dot primary" aria-label="核心能力">●</span></td><td><span class="dot support" aria-label="辅助能力">◐</span></td><td><span class="dot primary" aria-label="核心能力">●</span></td><td><span class="dot support" aria-label="辅助能力">◐</span></td><td><span class="dot support" aria-label="辅助能力">◐</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="legend"><span>● 核心能力</span><span>◐ 可选辅助</span><span>— 非必要</span></p>
+
+    <div class="flow" aria-label="非技术任务工作流">
+      <div class="flow-step"><b>1. 说目标</b><span>用自然语言描述想完成什么</span></div>
+      <div class="flow-step"><b>2. 给上下文</b><span>Steering / Skill 补充规则与方法</span></div>
+      <div class="flow-step"><b>3. 审批执行</b><span>确认文件与外部工具调用</span></div>
+      <div class="flow-step"><b>4. 检查成果</b><span>复核摘要、图形或提案文件</span></div>
+    </div>
+
+    <h2 class="section-title"><span class="num">02</span>五项关键能力</h2>
+    <div class="capabilities">
+      <article class="card">
+        <div class="card-head"><span class="icon">🧭</span><div><h3>Steering — 定制 Agent 行为</h3><span class="tag">项目背景与长期规则</span></div></div>
+        <p>像给 Agent 一份“工作指南”：可以说明项目技术栈、团队背景、业务术语、输出格式，以及“回复使用中文”等语言规则，减少每次重复解释。</p>
+        <div class="demo"><strong>视频要点：</strong>以建筑项目为例讲解如何让 Kiro 持续理解公司、产品和项目背景；<code>chinese-language</code> 可作为语言 Steering 的直观示例。</div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="icon">🔌</span><div><h3>MCP Servers — 连接外部工具</h3><span class="tag">从“回答”走向“执行”</span></div></div>
+        <p>让 Agent 使用 Kiro 之外的工具和数据源。非技术人员只需描述结果，不必学习每个工具的操作细节；调用前仍需确认授权。</p>
+        <div class="demo"><strong>视频实操：</strong>连接 Excalidraw MCP，生成 Alice 和 Bob 跑向白板并显示“2 + 2 = 4”的动画文件。</div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="icon">💬</span><div><h3>Agentic Chat — 对话式完成复杂任务</h3><span class="tag">统一的自然语言入口</span></div></div>
+        <p>无需编写脚本或记忆命令。用户说明目标后，Agent 判断如何读取文件、调用可用能力，并在工作区中生成或修改成果物。</p>
+        <div class="demo"><strong>视频实操：</strong>在聊天中读取本地 Excel 银行流水，返回时间范围、交易明细和收支汇总。</div>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="icon">⚡</span><div><h3>Powers — 扩展专业能力</h3><span class="tag">可探索、安装或创建的能力包</span></div></div>
+        <p>Powers 为特定产品或技术提供打包的专业知识与工具。相关任务出现时，Kiro 可以加载对应 Power；视频以 Stripe Power 作概念说明。</p>
+        <div class="correction"><strong>权限边界说明：</strong>视频中的 Powers 不是通用权限开关。真实的风险控制体现在 MCP 工具调用授权、文件访问范围和执行前确认；非技术用户仍需理解并完成这些审批。</div>
+      </article>
+
+      <article class="card wide">
+        <div class="card-head"><span class="icon">🧩</span><div><h3>Agent Skills — 可复用的能力包</h3><span class="tag">把团队方法固化为本地助手</span></div></div>
+        <p>Skill 用说明、脚本与模板封装常用流程，让 Kiro 知道“这类工作应该怎么做”。它适合内容生产、图表制作、活动策划和组织专有流程，可重复调用，也可在聊天中按任务自动加载。</p>
+        <div class="demo"><strong>视频实操：</strong>CFP Writer Skill 识别“CFP”需求，先追问受众级别、会议形式和独特角度，再生成结构化 Conference Proposal 构思。</div>
+      </article>
+    </div>
+
+    <h2 class="section-title"><span class="num">03</span>三个真实场景</h2>
+    <div class="scenarios">
+      <article class="scenario">
+        <div class="scenario-top"><span>📊</span><h3>Excel 数据分析</h3></div>
+        <div class="scenario-body">
+          <div class="steps"><span>打开表格</span><span>Agent 读取</span><span>生成摘要</span></div>
+          <p>上传或打开本地银行流水后，用一句话要求 Kiro 总结。视频输出交易明细、存取款和余额变化；无需 Python、公式或数据清洗脚本。</p>
+        </div>
+      </article>
+      <article class="scenario">
+        <div class="scenario-top"><span>✏️</span><h3>Excalidraw 设计</h3></div>
+        <div class="scenario-body">
+          <div class="steps"><span>描述画面</span><span>批准 MCP</span><span>生成文件</span></div>
+          <p>用自然语言说明角色、动作和白板内容。Kiro 识别 Excalidraw MCP，在用户授权后完成动画，可延展到流程图、培训图和演示素材。</p>
+        </div>
+      </article>
+      <article class="scenario">
+        <div class="scenario-top"><span>📝</span><h3>CFP 写作</h3></div>
+        <div class="scenario-body">
+          <div class="steps"><span>提供主题</span><span>Skill 追问</span><span>形成提案</span></div>
+          <p>提供 Kiro onboarding 主题，补充 Level 200、Workshop 和初学者受众后，Agent 生成标题、故事、学习目标与文风框架。</p>
+        </div>
+      </article>
+    </div>
+
+    <aside class="notice" aria-labelledby="notice-title">
+      <h3 id="notice-title">⚠️ 范围与使用注意事项</h3>
+      <ul>
+        <li><strong>Kiro Web / Mobile 不在本视频演示范围内：</strong>浏览器只用于访问 <code>kiro.dev</code> 官网和文档，所有实际任务都在桌面 IDE 中完成。</li>
+        <li><strong>不要混用产品概念：</strong>Autonomous Agent 与 Autopilot 仅作为界面标签出现，视频没有展开；它们不是本视频正式演示的功能名，也不能据此推导 Agent Focus。</li>
+        <li><strong>人在回路中：</strong>非技术用户仍需理解文件访问与工具调用的审批提示，确认数据是否敏感，并复核 Agent 生成的摘要、图形和文案。</li>
+        <li><strong>演示深度要区分：</strong>Excel、Excalidraw 和 CFP Skill 是实际操作；Steering 与 Powers 主要为讲解和界面展示。</li>
+      </ul>
+    </aside>
+
+    <div class="cta">
+      <div class="cta-icon">🎯</div>
+      <div><strong>适合人群</strong><p>适合想把 AI Agent 能力扩展到非开发团队（PM、设计、运营、管理者）的技术管理者，以及希望直接上手表格分析、内容创作与图形生成的非技术人员。</p></div>
+    </div>
+  </div>
+
+  <footer class="footer">Kiro 内部分享系列 · 内容依据 “Getting Started with Kiro for Non-Technicals” 视频分析 · 2026.08</footer>
+</main>
+</body>
+</html>

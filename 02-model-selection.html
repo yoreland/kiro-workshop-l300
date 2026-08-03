@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模型选择方法论：从 auto 到精确选型</title>
+<style>
+:root {
+  --ink: #1f1933;
+  --muted: #625b77;
+  --purple: #8c4fff;
+  --purple-dark: #5f2a91;
+  --purple-deep: #32145f;
+  --purple-soft: #f3edff;
+  --purple-pale: #faf8ff;
+  --line: #e8def8;
+  --green: #15803d;
+  --amber: #a16207;
+  --white: #fff;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  min-height: 100vh;
+  padding: 2rem;
+  background: #f8f6ff;
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--white);
+  border: 1px solid #eee8fa;
+  border-radius: 18px;
+  box-shadow: 0 12px 36px rgba(83, 42, 133, 0.10);
+}
+.header {
+  position: relative;
+  overflow: hidden;
+  padding: 3rem 3rem 2.6rem;
+  color: var(--white);
+  background: linear-gradient(135deg, #232f3e 0%, #472078 58%, #7435ad 100%);
+}
+.header::after {
+  content: "";
+  position: absolute;
+  right: -85px;
+  bottom: -115px;
+  width: 300px;
+  height: 300px;
+  border: 55px solid rgba(255,255,255,0.06);
+  border-radius: 50%;
+}
+.eyebrow {
+  margin-bottom: 0.65rem;
+  color: #d9baff;
+  font-size: 0.73rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.header h1 { position: relative; z-index: 1; font-size: 2rem; line-height: 1.25; }
+.header .subtitle { position: relative; z-index: 1; margin-top: 0.7rem; color: #dec7ff; font-size: 0.98rem; }
+.content { padding: 2.25rem 3rem 2.7rem; }
+.lead {
+  margin-bottom: 1.5rem;
+  padding: 1.5rem 1.65rem;
+  color: var(--white);
+  background: linear-gradient(135deg, #7e3de0, #5d278e);
+  border-radius: 13px;
+  box-shadow: 0 8px 20px rgba(106, 49, 166, 0.18);
+}
+.lead .question { font-size: 1.22rem; font-weight: 750; line-height: 1.45; }
+.lead p { margin-top: 0.55rem; color: #eee2ff; font-size: 0.9rem; line-height: 1.65; }
+.section {
+  margin-bottom: 1.5rem;
+  padding: 1.4rem 1.55rem;
+  background: var(--purple-pale);
+  border: 1px solid #eee7fa;
+  border-left: 4px solid var(--purple);
+  border-radius: 11px;
+}
+.section h2 { margin-bottom: 0.35rem; color: var(--purple-dark); font-size: 1.08rem; }
+.section .section-note { margin-bottom: 0.85rem; color: #777087; font-size: 0.79rem; line-height: 1.55; }
+.section p, .section li { color: #4e4861; font-size: 0.89rem; line-height: 1.65; }
+.section ul { margin-top: 0.55rem; padding-left: 1.15rem; }
+.table-wrap { width: 100%; margin-top: 0.65rem; overflow-x: auto; border: 1px solid var(--line); border-radius: 9px; background: white; }
+table { width: 100%; min-width: 660px; border-collapse: collapse; font-size: 0.82rem; }
+th { padding: 0.65rem 0.75rem; color: #5e3288; background: #f1eaff; text-align: left; white-space: nowrap; }
+td { padding: 0.62rem 0.75rem; border-top: 1px solid #eee9f5; color: #514a63; vertical-align: top; line-height: 1.45; }
+tbody tr:hover { background: #fcfaff; }
+.model-id { color: #432567; font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; font-weight: 650; white-space: nowrap; }
+.multiplier { color: var(--purple-dark); font-weight: 750; white-space: nowrap; }
+.muted { color: #8b8498; }
+.badge {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.13rem 0.43rem;
+  color: white;
+  background: var(--purple);
+  border-radius: 999px;
+  font-size: 0.64rem;
+  font-weight: 700;
+  vertical-align: 0.08rem;
+}
+.badge.cheap { background: #168354; }
+.badge.preview { background: #a35d15; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; margin-top: 0.85rem; }
+.model-card { padding: 1rem; background: white; border: 1px solid var(--line); border-radius: 10px; }
+.model-card .name { color: var(--purple-dark); font-size: 1rem; font-weight: 780; }
+.model-card .rate { margin: 0.3rem 0 0.45rem; color: var(--purple); font-size: 1.45rem; font-weight: 800; }
+.model-card p { font-size: 0.82rem; line-height: 1.55; }
+.compare-strip { margin-top: 0.9rem; padding: 0.9rem 1rem; background: #eee6ff; border-radius: 8px; }
+.compare-strip strong { color: #5b2d87; }
+.economy { display: grid; grid-template-columns: 1fr 1.3fr; gap: 1rem; align-items: start; margin-top: 0.8rem; }
+.formula { padding: 1rem; background: #2a173f; border-radius: 9px; color: #efe6ff; }
+.formula strong { display: block; margin-bottom: 0.35rem; color: white; font-size: 1rem; }
+.formula code { color: #d8b6ff; }
+.formula p { color: #cdbdde; font-size: 0.8rem; }
+.bar-list { display: grid; gap: 0.48rem; }
+.bar-row { display: grid; grid-template-columns: 70px 1fr 66px; gap: 0.5rem; align-items: center; font-size: 0.76rem; }
+.bar-label { color: #554566; font-weight: 650; }
+.bar-track { height: 9px; overflow: hidden; background: #eae2f7; border-radius: 99px; }
+.bar-fill { height: 100%; min-width: 3px; background: linear-gradient(90deg, #9d64ef, #6d31aa); border-radius: 99px; }
+.bar-value { color: #5c2f87; font-weight: 750; text-align: right; }
+.insight-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; margin-top: 0.85rem; }
+.insight { padding: 0.85rem; background: white; border: 1px solid var(--line); border-radius: 9px; }
+.insight strong { display: block; margin-bottom: 0.25rem; color: #653395; font-size: 0.84rem; }
+.insight span { color: #655d75; font-size: 0.78rem; line-height: 1.45; }
+.caution { margin-top: 0.85rem; padding: 0.8rem 0.9rem; background: #fff8e7; border-left: 3px solid #eab308; border-radius: 7px; color: #775a19; font-size: 0.8rem; line-height: 1.55; }
+.trees { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 0.85rem; margin-top: 0.8rem; }
+.tree { padding: 1rem; background: white; border: 1px solid var(--line); border-radius: 10px; }
+.tree-title { display: inline-block; margin-bottom: 0.7rem; padding: 0.32rem 0.65rem; color: white; background: #68339b; border-radius: 6px; font-size: 0.85rem; font-weight: 750; }
+.branch { position: relative; margin-left: 0.55rem; padding: 0.46rem 0 0.46rem 1.05rem; border-left: 2px solid #cbb3ee; color: #51485f; font-size: 0.79rem; line-height: 1.4; }
+.branch::before { content: ""; position: absolute; top: 1rem; left: 0; width: 0.72rem; border-top: 2px solid #cbb3ee; }
+.branch:last-child { border-left-color: transparent; }
+.branch b { color: #5f2d8f; }
+.auto-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; margin-top: 0.8rem; }
+.auto-card { padding: 1rem; background: white; border: 1px solid var(--line); border-radius: 9px; }
+.auto-card h3 { margin-bottom: 0.45rem; color: #653593; font-size: 0.9rem; }
+.auto-card li { margin-bottom: 0.2rem; font-size: 0.81rem; }
+pre { margin-top: 0.7rem; padding: 1rem; overflow-x: auto; color: #e9dcfa; background: #21162f; border-radius: 9px; font-size: 0.79rem; line-height: 1.65; }
+code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+.command-table td:first-child { color: #4e2676; font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace; white-space: nowrap; }
+.cta { padding: 1.15rem 1.4rem; color: white; background: linear-gradient(135deg, #8c4fff, #5d278c); border-radius: 11px; font-size: 0.91rem; line-height: 1.55; }
+.cta strong { display: block; margin-bottom: 0.22rem; color: #e5d0ff; font-size: 0.7rem; letter-spacing: 0.09em; text-transform: uppercase; }
+.footer { padding: 1rem 2.5rem; color: #938b9e; border-top: 1px solid #eee9f4; font-size: 0.72rem; text-align: center; }
+@media (max-width: 760px) {
+  body { padding: 0.55rem; }
+  .header { padding: 2rem 1.3rem 1.8rem; }
+  .header h1 { font-size: 1.55rem; }
+  .content { padding: 1.25rem; }
+  .grid-3, .insight-grid, .economy, .trees, .auto-grid { grid-template-columns: 1fr; }
+  .bar-row { grid-template-columns: 64px 1fr 62px; }
+}
+.benchmark-section {
+  position: relative;
+  border: 2px solid #7c3aed;
+  border-left-width: 6px;
+  background: linear-gradient(145deg, #fbf9ff 0%, #f3edff 100%);
+  box-shadow: 0 10px 26px rgba(92, 40, 145, 0.12);
+}
+.benchmark-section::before {
+  content: "核心实测";
+  position: absolute;
+  top: -11px;
+  right: 18px;
+  padding: 0.22rem 0.65rem;
+  color: white;
+  background: #7c3aed;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.benchmark-table { min-width: 850px; }
+.benchmark-table th { color: white; background: #4c1d78; }
+.benchmark-table td { vertical-align: middle; }
+.benchmark-table tbody tr:first-child { background: #ecfdf3; }
+.benchmark-table tbody tr:first-child td { color: #185b38; font-weight: 700; }
+.score { color: #116b3a; font-size: 0.9rem; font-weight: 850; white-space: nowrap; }
+.winner-tag {
+  display: inline-block;
+  margin-left: 0.3rem;
+  padding: 0.11rem 0.4rem;
+  color: #fff;
+  background: #15803d;
+  border-radius: 999px;
+  font-size: 0.61rem;
+  font-weight: 800;
+}
+.takeaways {
+  margin-bottom: 1.5rem;
+  padding: 1.55rem;
+  background: linear-gradient(135deg, #28123f 0%, #572080 55%, #7731a1 100%);
+  border: 4px solid #f4c95d;
+  border-radius: 14px;
+  box-shadow: 0 12px 30px rgba(58, 20, 88, 0.24);
+}
+.takeaways h2 { margin-bottom: 0.3rem; color: #ffe291; font-size: 1.3rem; }
+.takeaways .section-note { margin-bottom: 0.95rem; color: #e4cdf6; }
+.takeaway-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.68rem; }
+.takeaway {
+  padding: 0.82rem 0.9rem;
+  color: #f7f0ff;
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.23);
+  border-radius: 9px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+}
+.takeaway strong { color: #fff3b8; }
+.takeaway.wide { grid-column: 1 / -1; }
+.budget-highlight {
+  padding: 1rem;
+  color: #f3eaff;
+  background: #2a173f;
+  border-radius: 9px;
+}
+.budget-highlight strong { display: block; margin-bottom: 0.35rem; color: white; font-size: 1.05rem; }
+.budget-highlight .big { color: #d8b6ff; font-size: 1.55rem; font-weight: 850; }
+.budget-table td:nth-child(3) { color: #5c2f87; font-weight: 800; }
+.detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7rem; margin-top: 0.85rem; }
+.detail-card { padding: 0.85rem; background: #fff; border: 1px solid var(--line); border-radius: 9px; }
+.detail-card strong { display: block; margin-bottom: 0.3rem; color: #653395; font-size: 0.84rem; }
+.detail-card span { color: #655d75; font-size: 0.76rem; line-height: 1.5; }
+@media (max-width: 760px) {
+  .takeaway-grid, .detail-grid { grid-template-columns: 1fr; }
+  .takeaway.wide { grid-column: auto; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="header">
+    <div class="eyebrow">Kiro Model Selection Playbook</div>
+    <h1>模型选择方法论：从 auto 到精确选型</h1>
+    <div class="subtitle">8 个模型元数据 · 6 模型真实实测 · GPT vs Claude · Credit 预算决策</div>
+  </header>
+
+  <main class="content">
+    <section class="lead">
+      <div class="question">同一个 JWT 任务，速度、成本和工程完整性究竟能差多少？</div>
+      <p>这次不再用倍率推测：六个模型执行同类 TypeScript JWT 验证任务，以实际墙钟、代码行数、Credits 和可复现测试结果做横向比较。结论很清楚：Luna 赢速度与性价比，Opus 5 赢绝对质量，Sol 是日常单模型的稳健折中。</p>
+    </section>
+
+    <section class="section benchmark-section">
+      <h2>01｜六模型实测总表：速度、成本、质量一次看清</h2>
+      <p class="section-note">测试日期：2026-08-03；任务为创建 TypeScript JWT 验证函数，包含签名验证和过期检查。以下 Credits 均来自各次 CLI 实际输出，不是按倍率估算。</p>
+      <div class="table-wrap">
+        <table class="benchmark-table">
+          <thead><tr><th>模型</th><th>Credit 倍率</th><th>墙钟</th><th>代码行数</th><th>Credits 消耗</th><th>质量评分</th><th>亮点</th></tr></thead>
+          <tbody>
+            <tr><td class="model-id">GPT-5.6 Luna <span class="winner-tag">双冠</span></td><td>0.10x</td><td><strong>28.8s</strong></td><td>82行</td><td><strong>0.03</strong></td><td class="score">6/6</td><td>极速极省</td></tr>
+            <tr><td class="model-id">GPT-5.6 Terra</td><td>1.00x</td><td>37.9s</td><td>80行</td><td>0.44</td><td class="score">5/6</td><td>均衡但有 Base64URL 宽松问题</td></tr>
+            <tr><td class="model-id">GPT-5.6 Sol</td><td>2.40x</td><td>53.2s</td><td>102行</td><td>1.11</td><td class="score">6/6</td><td>GPT 最严格</td></tr>
+            <tr><td class="model-id">Claude Sonnet 4.6</td><td>1.30x</td><td>50.6s</td><td>215行</td><td>0.88</td><td>—</td><td>快速完整</td></tr>
+            <tr><td class="model-id">Claude Opus 4.8</td><td>2.20x</td><td>62.4s</td><td>165行</td><td>2.33</td><td>—</td><td>精炼设计</td></tr>
+            <tr><td class="model-id">Claude Opus 5</td><td>2.20x</td><td>14m56s*</td><td>431+248行</td><td>13.95</td><td class="score">24/24</td><td>主动生成测试</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-card"><strong>GPT 统一边界测试</strong><span>Luna 6/6、Terra 5/6、Sol 6/6。Terra 会接受签名段中插入非法字符的 token；Sol 的规范 Base64URL 校验最严格。</span></div>
+        <div class="detail-card"><strong>Claude 工程行为</strong><span>Sonnet 4.6 支持更广 claims；Opus 4.8 选择成熟 jsonwebtoken 库；Opus 5 唯一生成独立测试文件，24 组复跑全过。</span></div>
+        <div class="detail-card"><strong>时间口径说明</strong><span>Luna、Terra、Sol、Sonnet 4.6、Opus 4.8 为外部墙钟；Opus 5 未记录外部墙钟，14m56s 为 CLI 时间，列于此处供量级比较。</span></div>
+      </div>
+      <div class="caution"><strong>实验边界：</strong>每个模型仅运行一次，代码行数也不等于质量。服务负载、CLI 启动和工具调用会影响结果；生产选型仍应固定 prompt、effort、权限与超时并重复测试。JWT 属于安全敏感代码，必须配合成熟库、测试、类型检查和安全审查。</div>
+    </section>
+
+    <section class="takeaways" aria-labelledby="takeaways-title">
+      <h2 id="takeaways-title">02｜🏆 实操结论｜Workshop 最重要的一页</h2>
+      <p class="section-note">按本轮真实任务表现，而不是只看模型标称倍率。</p>
+      <div class="takeaway-grid">
+        <div class="takeaway">🥇 <strong>性价比之王：GPT-5.6 Luna</strong> — 0.03 Credits/次，28秒完成，质量 6/6</div>
+        <div class="takeaway">🏎️ <strong>速度之王：GPT-5.6 Luna</strong> — 所有模型中最快</div>
+        <div class="takeaway">👑 <strong>质量之王：Claude Opus 5</strong> — 431行实现 + 248行测试，24组全通过</div>
+        <div class="takeaway">💼 <strong>日常推荐：GPT-5.6 Sol</strong> — 质量/速度/成本最均衡</div>
+        <div class="takeaway">🏭 <strong>CI/批量：GPT-5.6 Luna</strong> — 失败时自动升级到 Sol</div>
+        <div class="takeaway">🎯 <strong>GPT vs Claude 体感</strong>：GPT 更紧凑快速、档位清晰；Claude 高档更倾向完整工程交付</div>
+        <div class="takeaway wide"><strong>推荐路由：</strong>Luna 批量执行 → 自动测试/静态检查 → 失败或高风险升级 Sol → 认证/加密核心再由 Opus 5 复核。</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>03｜真实预算换算：每月 100 Credits 能跑多少次？</h2>
+      <p class="section-note">按本轮每次实际 Credits 消耗直接换算并取近似整数：可运行次数 ≈ 100 ÷ 单次实测 Credits。它反映本题输出规模和工具行为，不应视为所有任务的固定价格。</p>
+      <div class="economy">
+        <div class="budget-highlight">
+          <strong>本轮真实成本跨度</strong>
+          <div><span class="big">约 465×</span></div>
+          <p>Luna 每次 0.03 Credits；Opus 5 每次 13.95 Credits。同样 100 Credits，约对应 3333 次与 7 次。</p>
+        </div>
+        <div class="bar-list" aria-label="100 Credits 下按实测消耗可运行次数">
+          <div class="bar-row"><span class="bar-label">Luna</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><span class="bar-value">~3333</span></div>
+          <div class="bar-row"><span class="bar-label">Terra</span><div class="bar-track"><div class="bar-fill" style="width:6.81%"></div></div><span class="bar-value">~227</span></div>
+          <div class="bar-row"><span class="bar-label">Sonnet</span><div class="bar-track"><div class="bar-fill" style="width:3.39%"></div></div><span class="bar-value">~113</span></div>
+          <div class="bar-row"><span class="bar-label">Sol</span><div class="bar-track"><div class="bar-fill" style="width:2.70%"></div></div><span class="bar-value">~90</span></div>
+          <div class="bar-row"><span class="bar-label">Opus 5</span><div class="bar-track"><div class="bar-fill" style="width:0.22%"></div></div><span class="bar-value">~7</span></div>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="budget-table">
+          <thead><tr><th>模型</th><th>本轮单次实际 Credits</th><th>月预算 100 Credits 约可运行</th><th>预算定位</th></tr></thead>
+          <tbody>
+            <tr><td>GPT-5.6 Luna</td><td>0.03</td><td>~3333 次</td><td>批量与 CI 主力</td></tr>
+            <tr><td>GPT-5.6 Terra</td><td>0.44</td><td>~227 次</td><td>中低成本日常任务</td></tr>
+            <tr><td>GPT-5.6 Sol</td><td>1.11</td><td>~90 次</td><td>质量优先的日常主力</td></tr>
+            <tr><td>Claude Sonnet 4.6</td><td>0.88</td><td>~113 次</td><td>快速完整实现</td></tr>
+            <tr><td>Claude Opus 5</td><td>13.95</td><td>~7 次</td><td>高风险、高完整性交付</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>04｜完整模型元数据：以当前 /model 输出为准</h2>
+      <p class="section-note">记录时间：2026-08-03。描述按实际输出整理；终端中被截断或未完整显示的字段不作推测。模型与倍率可能随账号、区域和预览阶段变化。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>模型 ID</th><th>Credit 倍率</th><th>当前 /model 描述</th><th>选型定位</th></tr></thead>
+          <tbody>
+            <tr><td class="model-id">auto <span class="badge">默认</span></td><td class="multiplier">1.00x</td><td>Models chosen by task for optimal usage</td><td>自动路由，适合大多数起步场景</td></tr>
+            <tr><td class="model-id">claude-opus-5 <span class="badge preview">预览</span></td><td class="multiplier">2.20x</td><td>Experimental preview of Claude Opus…</td><td>复杂架构、深度实现、主动补齐验证</td></tr>
+            <tr><td class="model-id">claude-sonnet-5</td><td class="multiplier">1.30x</td><td>Claude Sonnet 5 model with 1M conte…</td><td>日常功能开发与质量/成本平衡</td></tr>
+            <tr><td class="model-id">claude-opus-4.8</td><td class="multiplier">2.20x</td><td>Claude Opus 4.8 model with 1M conte…</td><td>代码审查、精炼实现、复杂重构</td></tr>
+            <tr><td class="model-id">gpt-5.6-sol <span class="badge preview">预览</span></td><td class="multiplier">2.40x</td><td>Experimental preview of OpenAI GPT…</td><td>最强推理，适合架构级任务</td></tr>
+            <tr><td class="model-id">gpt-5.6-terra <span class="badge preview">预览</span></td><td class="multiplier">1.00x</td><td>Experimental preview of OpenAI GPT…</td><td>平衡性价比，适合日常编码</td></tr>
+            <tr><td class="model-id">gpt-5.6-luna <span class="badge cheap">低成本</span></td><td class="multiplier">0.10x</td><td>Experimental preview of OpenAI GPT…</td><td>批量、补全与简单任务</td></tr>
+            <tr><td class="model-id">claude-opus-4.7</td><td class="muted">未完整显示</td><td class="muted">当前输出未显示完整</td><td>保留候选；确认元数据后再纳入成本测算</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>05｜GPT-5.6 三兄弟：同一家族，三种经济模型</h2>
+      <p class="section-note">Luna、Terra、Sol 分别覆盖极致吞吐、均衡开发和质量上限；本轮 Luna 意外实现速度、成本和基础质量三者兼得。</p>
+      <div class="grid-3">
+        <article class="model-card"><div class="name">Luna</div><div class="rate">0.10x</div><p><strong>极速批量档。</strong>本轮 28.8 秒、0.03 Credits、6/6；适合有自动化门禁兜底的小任务与 CI。</p></article>
+        <article class="model-card"><div class="name">Terra</div><div class="rate">1.00x</div><p><strong>均衡中间档。</strong>常规路径完整，但本轮暴露 Base64URL 非法字符检查过宽松的问题。</p></article>
+        <article class="model-card"><div class="name">Sol</div><div class="rate">2.40x</div><p><strong>严格主力档。</strong>GPT 中边界处理最完整；适合只保留一个日常模型时兜住复杂度与安全边界。</p></article>
+      </div>
+      <div class="compare-strip"><p><strong>GPT 与 Claude：</strong>GPT 三份实现只有 80–102 行，整体更紧凑、快速且档位清晰；Claude 高档模型更愿意扩展任务边界，Opus 5 将一句函数需求扩展为 431 行实现、248 行测试的完整安全组件。不是谁绝对胜出，而是交付规格不同。</p></div>
+    </section>
+
+    <section class="section">
+      <h2>06｜科学选型决策树：先看复杂度，再看成本目标</h2>
+      <div class="trees">
+        <div class="tree">
+          <div class="tree-title">任务复杂度？</div>
+          <div class="branch">简单补全 / 批量任务 → <b>Luna（0.1x）</b>，测试失败升级 Sol</div>
+          <div class="branch">日常功能开发 → <b>Sol（2.4x）</b>；成本敏感可用 Terra</div>
+          <div class="branch">复杂架构 / 重构 → <b>Sol（2.4x）或 Opus 5（2.2x）</b></div>
+          <div class="branch">安全核心 / 完整工程交付 → <b>Opus 5（2.2x）</b></div>
+          <div class="branch">成熟库方案 / 代码审查 → <b>Opus 4.8（2.2x）</b></div>
+        </div>
+        <div class="tree">
+          <div class="tree-title">成本敏感？</div>
+          <div class="branch">极致省钱 → <b>Luna</b></div>
+          <div class="branch">均衡稳健 → <b>Sol</b></div>
+          <div class="branch">质量优先 → <b>Opus 5</b></div>
+          <div class="branch">暂无线索 → <b>auto</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>07｜auto 什么时候够用，什么时候应该手动选？</h2>
+      <div class="auto-grid">
+        <div class="auto-card">
+          <h3>✅ 继续使用 auto</h3>
+          <ul>
+            <li>任务类型混合，暂时没有稳定路由规则</li>
+            <li>个人开发或低频使用，优化空间有限</li>
+            <li>希望减少选择成本，快速开始工作</li>
+            <li>尚未积累足够实测数据支撑人工决策</li>
+          </ul>
+        </div>
+        <div class="auto-card">
+          <h3>🎯 改为手动选择</h3>
+          <ul>
+            <li>批量简单任务需要把 Credit 压到最低</li>
+            <li>架构、迁移或高风险修改要求质量上限</li>
+            <li>流水线需要固定模型以获得可复现结果</li>
+            <li>团队要做容量规划、席位采购或模型 A/B 测试</li>
+          </ul>
+        </div>
+      </div>
+      <p style="margin-top:.8rem"><strong>推荐策略：</strong>以 auto 作为基线；只有当手动路由在质量、时延或 Credit 中至少改善一个可测指标，且没有显著损害其他指标时，才将它固化为团队规则。</p>
+    </section>
+
+    <section class="section">
+      <h2>08｜实用命令速查</h2>
+      <div class="table-wrap">
+        <table class="command-table">
+          <thead><tr><th>命令</th><th>用途</th></tr></thead>
+          <tbody>
+            <tr><td>/model</td><td>在当前会话中打开模型交互选择器</td></tr>
+            <tr><td>/model gpt-5.6-luna</td><td>在当前会话中直接切换到 Luna</td></tr>
+            <tr><td>kiro-cli chat --model gpt-5.6-sol</td><td>启动 Chat 时指定 Sol</td></tr>
+            <tr><td>kiro-cli acp --model claude-opus-5</td><td>启动 ACP 时指定 Opus 5</td></tr>
+            <tr><td>--effort low/medium/high/max</td><td>控制推理投入与 token 消耗；支持范围和实际效果以所选模型运行结果为准</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <pre><code># 会话内选择或直接切换
+/model
+/model gpt-5.6-luna
+
+# 启动时指定模型与 effort
+kiro-cli chat --model gpt-5.6-sol --effort high
+kiro-cli acp --model claude-opus-5 --effort max</code></pre>
+    </section>
+
+    <div class="cta">
+      <strong>🎯 最终建议</strong>
+      小而明确且有测试门禁的任务优先 Luna；日常只保留一个模型选 Sol；需要完整安全组件、系统测试或高风险最终审查时升级 Opus 5。
+    </div>
+  </main>
+
+  <footer class="footer">Kiro 内部分享系列 · 2026-08-03 六模型 JWT 单次实测 · Credits 来自各次 CLI 实际输出</footer>
+</div>
+</body>
+</html>

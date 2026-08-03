@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企业级 Harness 集成的 N 种姿势</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #f8f6ff; color: #1a1a2e; min-height: 100vh; padding: 2rem; }
+.page { max-width: 900px; margin: 0 auto; background: white; border-radius: 16px; box-shadow: 0 4px 24px rgba(140,79,255,0.08); overflow: hidden; }
+.header { background: linear-gradient(135deg, #232F3E, #3D1B6E); padding: 2.5rem 2.5rem 2rem; color: white; }
+.header h1 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+.header .subtitle { color: #C89CFF; font-size: 0.95rem; }
+.content { padding: 2rem 2.5rem; }
+.section { margin-bottom: 1.5rem; padding: 1.2rem 1.5rem; background: #f8f6ff; border-radius: 10px; border-left: 4px solid #8C4FFF; }
+.section h3 { font-size: 1rem; color: #8C4FFF; margin-bottom: 0.5rem; }
+.section p, .section li { font-size: 0.9rem; color: #4a4a6a; line-height: 1.6; }
+.section ul { padding-left: 1.2rem; margin-top: 0.4rem; }
+.section img { max-width: 100%; border-radius: 8px; margin: 0.8rem 0; box-shadow: 0 2px 12px rgba(0,0,0,0.1); }
+pre { background: #1e1e2e; color: #cdd6f4; padding: 1rem; border-radius: 8px; overflow-x: auto; font-size: 0.82rem; line-height: 1.5; margin: 0.6rem 0; }
+code { font-family: "JetBrains Mono", "Fira Code", monospace; }
+.inline-code { background: #ede9fe; color: #6B3FA0; padding: 0.15em 0.4em; border-radius: 4px; font-size: 0.85em; }
+table { width: 100%; border-collapse: collapse; margin: 0.6rem 0; font-size: 0.85rem; }
+th { background: #f3eeff; color: #6B3FA0; text-align: left; padding: 0.5rem 0.8rem; }
+td { padding: 0.5rem 0.8rem; border-bottom: 1px solid #eee; }
+.badge { display: inline-block; background: #8C4FFF; color: white; font-size: 0.7rem; padding: 0.15em 0.5em; border-radius: 4px; margin-left: 0.3rem; vertical-align: middle; }
+.warn { background: #fff3cd; border-left-color: #ffc107; }
+.warn h3 { color: #856404; }
+.cta { margin-top: 1.5rem; padding: 1rem 1.5rem; background: linear-gradient(135deg, #8C4FFF, #6B3FA0); color: white; border-radius: 10px; font-size: 0.9rem; line-height: 1.5; }
+.cta strong { display: block; margin-bottom: 0.3rem; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; opacity: 0.8; }
+.footer { padding: 1rem 2.5rem; border-top: 1px solid #eee; color: #999; font-size: 0.75rem; text-align: center; }
+@media (max-width: 640px) { body { padding: 0.5rem; } .content { padding: 1.2rem; } pre { font-size: 0.75rem; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="header">
+    <h1>企业级 Harness 集成的 N 种姿势</h1>
+    <div class="subtitle">Hooks 场景矩阵 · Trigger × Action · 安全与治理</div>
+  </div>
+  <div class="content">
+    <div class="section"><h3>💬 Hooks 集成到底有哪几种姿势？</h3>
+<p>把企业需求映射为“何时触发 × 执行什么”：确定性任务优先使用 command，需理解语义的审查交给 agent，并为高频与高风险动作设置边界。</p>
+<table>
+<tr><th>集成场景</th><th>触发器 × command Action</th><th>触发器 × agent Action</th></tr>
+<tr><td>CI lint</td><td><code class="inline-code">PreTaskExec × npm run lint</code></td><td><code class="inline-code">PostTaskExec × 解释 lint 失败</code></td></tr>
+<tr><td>代码审计</td><td><code class="inline-code">PostFileSave × 静态规则检查</code></td><td><code class="inline-code">PostFileSave × 语义审查</code></td></tr>
+<tr><td>安全扫描</td><td><code class="inline-code">PreTaskExec × SAST/依赖扫描</code></td><td><code class="inline-code">PostToolUse × 风险归因</code></td></tr>
+<tr><td>文档同步</td><td><code class="inline-code">PostFileSave × 生成文档</code></td><td><code class="inline-code">PostFileSave × 检查文档一致性</code></td></tr>
+<tr><td>测试触发</td><td><code class="inline-code">PostFileSave × 定向测试</code></td><td><code class="inline-code">PostTaskExec × 分析失败并建议修复</code></td></tr>
+</table>
+<p>矩阵是推荐映射；实际可用触发器仍应以当前 IDE/CLI 的创建入口和最小触发测试为准。</p>
+</div>
+<div class="section warn"><h3>✅ 校验基线</h3>
+<p>本机 Kiro 1.0.242 的实际 Hook 文件确认使用 v1 JSON，项目文件位于 <code class="inline-code">&lt;workspace&gt;/.kiro/hooks/</code>。全局模板同步来自已安装的第三方扩展 <code class="inline-code">VinnyXu.kiro-hooks-init 0.6.0</code>，不是 Kiro CLI 内建同步功能。</p>
+</div>
+
+    <div class="section"><h3>📁 文件位置与加载边界</h3>
+<pre><code>&lt;workspace&gt;/.kiro/hooks/&lt;name&gt;.json       # 项目 Hook
+~/.kiro/hooks/                              # 可作为个人模板目录</code></pre>
+<p>项目 Hook 可随仓库评审；不要提交日志、凭据或包含完整用户 prompt 的产物。全局目录是否被当前产品直接加载不能仅凭目录存在推断，团队分发应明确采用复制脚本或受控扩展。</p>
+</div>
+
+    <div class="section"><h3>📄 已验证的 JSON v1 示例</h3>
+<pre><code>{
+  "version": "v1",
+  "hooks": [{
+    "name": "review-typescript-on-save",
+    "description": "保存后提醒 Agent 检查类型安全",
+    "trigger": "PostFileSave",
+    "matcher": "\\.(ts|tsx)$",
+    "action": {
+      "type": "agent",
+      "prompt": "请检查刚保存的文件，并指出类型错误和缺失测试。"
+    },
+    "enabled": false
+  }]
+}</code></pre>
+<p>先以 <code class="inline-code">enabled: false</code> 提交评审，再在受控工作区启用。JSON 内正则的反斜杠需要双重转义。</p>
+</div>
+
+    <div class="section"><h3>⚡ Action 与触发器</h3>
+<table>
+<tr><th>Action</th><th>用途</th><th>关键风险</th></tr>
+<tr><td>command</td><td>运行 lint、测试、格式化脚本</td><td>执行任意本机命令；需固定脚本和超时</td></tr>
+<tr><td>agent</td><td>把 prompt 交给 Agent</td><td>可能产生模型消耗或进一步工具调用</td></tr>
+</table>
+<p>当前安装包可找到这些触发器名称：SessionStart、Stop、PreToolUse、PostToolUse、PreTaskExec、PostTaskExec、UserPromptSubmit、PostFileCreate、PostFileSave、PostFileDelete、Manual。不同 IDE/CLI 引擎支持范围可能不同，应以创建 UI 和实际触发测试为准。</p>
+</div>
+
+    <div class="section"><h3>🛡️ Command Hook 安全模板</h3>
+<pre><code>{
+  "version": "v1",
+  "hooks": [{
+    "name": "lint-on-save",
+    "trigger": "PostFileSave",
+    "matcher": "\\.(ts|tsx)$",
+    "action": { "type": "command", "command": "npm run lint -- --no-fix" },
+    "timeout": 30,
+    "enabled": false
+  }]
+}</code></pre>
+<ul>
+<li>先用只读检查（如 <code class="inline-code">--no-fix</code>），明确工作目录、退出码和超时。</li>
+<li>脚本不得打印 token、Cookie、完整 prompt 或环境变量；不要拼接未经转义的文件名/用户输入。</li>
+<li>自动保存可能高频触发 Hook；先评估防抖、并发和失败是否阻断工作流。</li>
+</ul>
+</div>
+
+    <div class="section"><h3>🖥️ IDE 创建入口</h3>
+<img src="img/kiro_sidebar_full.png" alt="Kiro IDE Hook 创建入口">
+<p>当前截图确认侧边栏提供 AGENT HOOKS、Guided Form 和 Ask Kiro 创建入口。创建后应直接检查生成文件并做一次最小触发测试，不要只相信 UI 显示“已启用”。</p>
+</div>
+
+    <div class="section"><h3>🔌 可选的第三方模板同步</h3>
+<pre><code># VinnyXu.kiro-hooks-init 0.6.0 的设置要求绝对路径
+{
+  "kiroHooksInit.templateDir": "/Users/yourname/.kiro/hooks"
+}</code></pre>
+<p>该扩展会提示把模板同步到项目 <code class="inline-code">.kiro/hooks/</code>；它是第三方扩展，应纳入版本锁定、源码/权限审查和升级测试，而不是当作 Kiro 官方保证。</p>
+</div>
+
+    <div class="cta"><strong>🎯 适合人群</strong>适合希望用可审计、最小权限方式建立团队自动化规范的平台工程师和 Tech Lead。</div>
+  </div>
+  <div class="footer">Kiro 内部分享系列 · AWS Solutions Architecture · 2026.08</div>
+</div>
+</body>
+</html>
