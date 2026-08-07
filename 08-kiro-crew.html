@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Kiro Crew 官方 Agent Teams 实现：并行 Agent 编排、知识图谱、Lessons/Skills、Memory 持久化与 ACP 自建方案对比。">
+<title>Agent Teams：Kiro Crew 官方多 Agent 编排</title>
+<style>
+:root {
+  --ink: #19152b;
+  --muted: #625c78;
+  --purple: #8c4fff;
+  --purple-dark: #5f2b96;
+  --purple-soft: #f4efff;
+  --purple-line: #ded0ff;
+  --paper: #ffffff;
+  --canvas: #f7f4ff;
+  --green: #16a36a;
+  --amber: #b7791f;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  min-height: 100vh;
+  padding: 2rem;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 8% 6%, rgba(140,79,255,.14), transparent 24rem),
+    #f7f4ff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+}
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--paper);
+  border: 1px solid rgba(140,79,255,.10);
+  border-radius: 20px;
+  box-shadow: 0 18px 60px rgba(72,36,120,.10);
+}
+.header {
+  position: relative;
+  overflow: hidden;
+  padding: 3rem 3rem 2.6rem;
+  color: #fff;
+  background: linear-gradient(130deg, #202c3b 0%, #3d1b6e 58%, #7136b3 100%);
+}
+.header::after {
+  content: "";
+  position: absolute;
+  right: -70px;
+  bottom: -105px;
+  width: 310px;
+  height: 310px;
+  border: 48px solid rgba(255,255,255,.06);
+  border-radius: 50%;
+}
+.eyebrow {
+  display: inline-flex;
+  gap: .45rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding: .34rem .68rem;
+  color: #eadcff;
+  background: rgba(255,255,255,.10);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.header h1 {
+  position: relative;
+  z-index: 1;
+  max-width: 760px;
+  margin-bottom: .75rem;
+  font-size: clamp(1.9rem, 4vw, 2.65rem);
+  line-height: 1.18;
+  letter-spacing: -.02em;
+}
+.subtitle {
+  position: relative;
+  z-index: 1;
+  color: #d8bbff;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.content { padding: 2.4rem 3rem 2.7rem; }
+.question {
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  gap: 1.5rem;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #fbf9ff, #f0e8ff);
+  border: 1px solid var(--purple-line);
+  border-radius: 14px;
+}
+.question-label {
+  display: block;
+  margin-bottom: .55rem;
+  color: var(--purple-dark);
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+.question h2 { font-size: 1.32rem; line-height: 1.45; }
+.question p { margin-top: .65rem; color: var(--muted); font-size: .9rem; line-height: 1.65; }
+.answer {
+  padding: 1rem 1.1rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+  border-radius: 12px;
+  font-size: .92rem;
+  line-height: 1.65;
+}
+.answer strong { display: block; margin-bottom: .25rem; font-size: 1.05rem; }
+.section-title {
+  display: flex;
+  gap: .7rem;
+  align-items: center;
+  margin: 2rem 0 1rem;
+  font-size: 1.13rem;
+}
+.section-title .num {
+  display: grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  place-items: center;
+  color: #fff;
+  background: var(--purple);
+  border-radius: 8px;
+  font-size: .74rem;
+}
+.matrix-wrap { overflow-x: auto; border: 1px solid var(--purple-line); border-radius: 12px; }
+table { width: 100%; min-width: 690px; border-collapse: collapse; font-size: .81rem; }
+th, td { padding: .72rem .65rem; text-align: center; border-right: 1px solid #eee9f7; border-bottom: 1px solid #eee9f7; }
+th:last-child, td:last-child { border-right: 0; }
+tr:last-child td { border-bottom: 0; }
+th { color: var(--purple-dark); background: var(--purple-soft); font-size: .76rem; }
+th:first-child, td:first-child { width: 22%; text-align: left; font-weight: 700; }
+.flow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .65rem;
+  margin-top: 1rem;
+}
+.flow-step { position: relative; padding: .9rem; background: #faf8ff; border: 1px solid #e8def9; border-radius: 10px; }
+.flow-step:not(:last-child)::after { content: "\2192"; position: absolute; z-index: 2; top: 50%; right: -.66rem; color: var(--purple); font-weight: 800; transform: translateY(-50%); }
+.flow-step b { display: block; margin-bottom: .25rem; color: var(--purple-dark); font-size: .82rem; }
+.flow-step span { color: var(--muted); font-size: .75rem; line-height: 1.5; }
+.capabilities { display: grid; grid-template-columns: repeat(2, 1fr); gap: .85rem; }
+.card {
+  min-height: 160px;
+  padding: 1.2rem 1.25rem;
+  background: #fbfaff;
+  border: 1px solid #e8def9;
+  border-radius: 12px;
+  border-top: 3px solid var(--purple);
+}
+.card.wide { grid-column: 1 / -1; min-height: auto; }
+.card-head { display: flex; gap: .7rem; align-items: flex-start; margin-bottom: .7rem; }
+.icon { display: grid; flex: 0 0 2rem; width: 2rem; height: 2rem; place-items: center; background: #e9dcff; border-radius: 8px; }
+.card h3 { color: var(--purple-dark); font-size: .97rem; }
+.card .tag { display: inline-block; margin-top: .2rem; color: #7a708c; font-size: .68rem; }
+.card p, .card li { color: var(--muted); font-size: .82rem; line-height: 1.62; }
+.card ul { padding-left: 1.1rem; }
+.arch-diagram {
+  margin-top: 1rem;
+  padding: 1.2rem;
+  overflow-x: auto;
+  border-radius: 10px;
+  background: #211631;
+  color: #eee7ff;
+  font: .78rem/1.55 "SFMono-Regular", Consolas, monospace;
+  white-space: pre;
+}
+.compare-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .85rem; margin-top: 1rem; }
+.compare-item { padding: 1rem 1.1rem; background: #faf8ff; border: 1px solid #e8def9; border-radius: 10px; }
+.compare-item h4 { color: var(--purple-dark); font-size: .88rem; margin-bottom: .4rem; }
+.compare-item p { color: var(--muted); font-size: .78rem; line-height: 1.6; }
+.compare-item .when { margin-top: .5rem; padding-top: .45rem; border-top: 1px dashed #d9caef; color: #4d4265; font-size: .75rem; }
+.compare-item .when strong { color: var(--purple-dark); }
+.notice {
+  margin-top: 2rem;
+  padding: 1.2rem 1.35rem;
+  background: #fffaf0;
+  border: 1px solid #f2ddb4;
+  border-left: 4px solid #e0a126;
+  border-radius: 10px;
+}
+.notice h3 { margin-bottom: .55rem; color: #79510f; font-size: .95rem; }
+.notice li { margin: .28rem 0; color: #6f6047; font-size: .8rem; line-height: 1.55; }
+.cta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 1.4rem;
+  padding: 1.2rem 1.35rem;
+  color: #fff;
+  background: linear-gradient(135deg, #8c4fff, #5f2b96);
+  border-radius: 12px;
+}
+.cta-icon { font-size: 1.6rem; }
+.cta strong { display: block; margin-bottom: .25rem; font-size: .78rem; letter-spacing: .08em; }
+.cta p { color: #f0e7ff; font-size: .86rem; line-height: 1.55; }
+.footer { padding: 1rem 2rem; color: #938da0; background: #fcfbff; border-top: 1px solid #eee9f5; text-align: center; font-size: .72rem; }
+@media (max-width: 760px) {
+  body { padding: .6rem; }
+  .header, .content { padding: 1.5rem; }
+  .question { grid-template-columns: 1fr; }
+  .capabilities { grid-template-columns: 1fr; }
+  .compare-grid { grid-template-columns: 1fr; }
+  .card.wide { grid-column: auto; }
+  .flow { grid-template-columns: 1fr 1fr; }
+  .flow-step::after { display: none; }
+}
+@media (max-width: 430px) {
+  .header h1 { font-size: 1.7rem; }
+  .flow { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="header">
+    <div class="eyebrow">KIRO AGENT TEAMS / CREW</div>
+    <h1>Agent Teams：Kiro Crew 官方多 Agent 编排</h1>
+    <p class="subtitle">并行 Agent 协作 / 知识图谱 / Lessons &amp; Skills / Memory 持久化 / ACP 自建对比</p>
+  </header>
+
+  <div class="content">
+    <section class="question" aria-labelledby="opening-question">
+      <div>
+        <span class="question-label">问题 / WHY IT MATTERS</span>
+        <h2 id="opening-question">单 Agent 遇到了哪些天花板？为什么需要多 Agent 协作？</h2>
+        <p>随着项目规模增长，单个 Agent 面临上下文窗口溢出、无法并发执行和缺乏角色专业化三重瓶颈。Kiro Crew 是官方 Agent Teams 实现，用统一协议打通多 Agent 协作。</p>
+      </div>
+      <div class="answer">
+        <strong>Crew = 官方 Agent Teams，开箱可用。</strong>
+        它在 ACP 之上构建并行调度、知识图谱与持久化记忆，复用与 IDE/CLI 相同的 Steering 文件格式定义 Lessons 和 Skills，让多 Agent 协作无需从零搭建。
+      </div>
+    </section>
+
+    <h2 class="section-title"><span class="num">01</span>单 Agent 天花板</h2>
+    <div class="flow" aria-label="单 Agent 三重瓶颈">
+      <div class="flow-step"><b>上下文窗口</b><span>大型 Monorepo 超出单次对话 token 限制</span></div>
+      <div class="flow-step"><b>并发瓶颈</b><span>单 Agent 串行执行，无法利用多模型并行</span></div>
+      <div class="flow-step"><b>角色专业化</b><span>全能 Agent Prompt 膨胀，质量下降</span></div>
+      <div class="flow-step"><b>记忆丢失</b><span>跨 Session 的经验和教训无法沉淀</span></div>
+    </div>
+
+    <h2 class="section-title"><span class="num">02</span>Kiro Crew 核心能力</h2>
+    <div class="capabilities">
+      <article class="card">
+        <div class="card-head"><span class="icon">&#x1F680;</span><div><h3>并行 Agent 调度</h3><span class="tag">Parallel Execution</span></div></div>
+        <p>Crew Orchestrator 将任务拆解并分派给多个 Worker Agent 并行执行，每个 Worker 拥有独立 Session、独立上下文窗口和独立工具集。任务完成后结果汇总回 Orchestrator。</p>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="icon">&#x1F9E0;</span><div><h3>知识图谱</h3><span class="tag">Knowledge Graph</span></div></div>
+        <p>自动索引代码库结构、依赖关系与模块边界，为 Orchestrator 提供全局视图。分派任务时可精准定位相关文件与上下文，避免 Worker 盲目搜索。</p>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="icon">&#x1F4DA;</span><div><h3>Lessons &amp; Skills</h3><span class="tag">与 Steering 同格式</span></div></div>
+        <p>Lessons 记录团队积累的最佳实践和踩坑经验；Skills 封装可复用的操作流程。两者均使用 <code>.kiro/steering/</code> 同格式的 Markdown 文件，IDE/CLI/Crew 三端一致。</p>
+      </article>
+
+      <article class="card">
+        <div class="card-head"><span class="icon">&#x1F4BE;</span><div><h3>Memory 持久化</h3><span class="tag">Cross-Session Persistence</span></div></div>
+        <p>Crew 将执行结果、发现的问题和决策上下文写入持久存储。后续 Session 可检索历史记忆，实现跨任务学习和经验累积，避免重复犯错。</p>
+      </article>
+
+      <article class="card wide">
+        <div class="card-head"><span class="icon">&#x1F50C;</span><div><h3>Apps 与可扩展性</h3><span class="tag">Extensibility via ACP</span></div></div>
+        <p>Crew 通过 ACP 协议接入外部 Apps（MCP Servers、自定义工具、第三方服务）。每个 Worker 可声明不同的工具能力集，Orchestrator 按角色分配权限，实现最小权限原则下的多 Agent 协作。</p>
+      </article>
+    </div>
+
+    <h2 class="section-title"><span class="num">03</span>架构全景：Crew 与前序主题的关系</h2>
+    <div class="arch-diagram">
++-----------------------------------------------------------------------+
+|                         Kiro Crew (Orchestrator)                       |
+|  Lessons / Skills / Knowledge Graph / Memory / Task Decomposition     |
++-------+-------------------+-------------------+-----------------------+
+        |                   |                   |
+   ACP Session         ACP Session         ACP Session
+        |                   |                   |
++-------v-------+   +-------v-------+   +-------v-------+
+| Worker Agent  |   | Worker Agent  |   | Worker Agent  |
+| Role: Coder   |   | Role: Reviewer|   | Role: Tester  |
+| Model: Claude |   | Model: GPT-5  |   | Model: Claude |
+| Tools: FS,Git |   | Tools: FS,Lint|   | Tools: FS,Run |
++-------+-------+   +-------+-------+   +-------+-------+
+        |                   |                   |
+        v                   v                   v
++-----------------------------------------------------------------------+
+|                        Shared Workspace                                |
+|  .kiro/steering/ (Steering Files = Lessons/Skills)                    |
+|  Hooks (Topic 03) | Spec (Topic 04) | MCP Servers (Topic 06)         |
++-----------------------------------------------------------------------+
+        |
+        v
+  CLI Session (Topic 01) / Model Routing (Topic 02)
+</div>
+
+    <h2 class="section-title"><span class="num">04</span>四种 Agent Teams 实现方案对比</h2>
+    <div class="matrix-wrap">
+      <table aria-label="四种 Agent Teams 实现方案对比">
+        <thead>
+          <tr><th>方案</th><th>并发能力</th><th>知识共享</th><th>记忆持久化</th><th>配置复杂度</th><th>适用场景</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Kiro Crew (官方)</td><td>原生并行</td><td>知识图谱</td><td>内置</td><td>低</td><td>通用多 Agent 协作</td></tr>
+          <tr><td>ACP 多 Session 自建</td><td>手动管理</td><td>自行实现</td><td>自行实现</td><td>高</td><td>深度定制的平台</td></tr>
+          <tr><td>Spec 并行执行</td><td>文件级并行</td><td>Spec 文档</td><td>无</td><td>中</td><td>结构化需求交付</td></tr>
+          <tr><td>Hooks 事件链</td><td>触发式</td><td>无</td><td>无</td><td>低</td><td>轻量级自动化流水线</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="section-title"><span class="num">05</span>Crew 关键差异化：Steering 统一格式</h2>
+    <div class="capabilities">
+      <article class="card wide">
+        <div class="card-head"><span class="icon">&#x1F511;</span><div><h3>同一套 Steering 文件，三端复用</h3><span class="tag">IDE / CLI / Crew 一致性</span></div></div>
+        <p>Crew 的 Lessons 和 Skills 使用与桌面 IDE 和 CLI 完全相同的 <code>.kiro/steering/*.md</code> 格式。这意味着：</p>
+        <ul>
+          <li>在 IDE 中验证和迭代的 Steering 规则，无需改写即可被 Crew Orchestrator 和 Worker 加载</li>
+          <li>团队在本地开发中积累的最佳实践，自动成为多 Agent 协作的共享知识</li>
+          <li>Skills 定义的可复用流程（如代码审查清单、部署规范）在 Crew 中也被遵循</li>
+          <li>无需维护两套配置体系，降低 Agent 行为一致性的维护成本</li>
+        </ul>
+      </article>
+    </div>
+
+    <h2 class="section-title"><span class="num">06</span>Crew vs ACP 自建：如何选择</h2>
+    <div class="compare-grid">
+      <div class="compare-item">
+        <h4>选 Kiro Crew</h4>
+        <p>需要开箱即用的多 Agent 协作；希望利用内置的知识图谱和记忆系统；团队已有 Steering 文件积累；不想维护自定义调度逻辑。</p>
+        <div class="when"><strong>典型场景：</strong>大型功能开发、跨模块重构、代码审查 + 测试 + 修复流水线、文档与代码同步更新。</div>
+      </div>
+      <div class="compare-item">
+        <h4>选 ACP 自建</h4>
+        <p>需要深度定制调度策略；有特殊的租户隔离和权限模型；需要集成到现有 CI/CD 平台中；对 Agent 生命周期有精细控制需求。</p>
+        <div class="when"><strong>典型场景：</strong>多租户 SaaS 平台、企业内部开发者平台、需要自定义计费和配额的场景。</div>
+      </div>
+      <div class="compare-item">
+        <h4>成本归因与可观测性</h4>
+        <p>Crew 内置按 Agent Role 的成本归因：每个 Worker 的 token 消耗、模型选择和执行时长独立追踪。平台可聚合为项目或团队维度的用量报告。</p>
+        <div class="when"><strong>关键指标：</strong>每 Role 的 token/Credit 消耗、任务成功率、并行效率比、知识命中率。</div>
+      </div>
+      <div class="compare-item">
+        <h4>Crew 与 ACP 的关系</h4>
+        <p>Crew 构建在 ACP 之上。ACP 提供底层协议原语（Session、Permission、Event Stream），Crew 在此基础上封装调度、知识图谱和记忆。两者不互斥：可先用 Crew 快速落地，后续有深度定制需求时迁移至 ACP 自建。</p>
+        <div class="when"><strong>渐进路径：</strong>Crew 验证 &#8594; 识别瓶颈 &#8594; 针对性 ACP 定制 &#8594; 混合架构。</div>
+      </div>
+    </div>
+
+    <aside class="notice" aria-labelledby="notice-title">
+      <h3 id="notice-title">&#9888;&#65039; 使用注意事项</h3>
+      <ul>
+        <li><strong>Crew 不能替代所有编排：</strong>对于简单的单次任务，单 Agent + Hooks 可能更高效；Crew 的优势在复杂、多步骤、需要持久记忆的场景中显现。</li>
+        <li><strong>知识图谱需要初始化时间：</strong>首次在大型代码库上运行 Crew 时，索引构建需要额外时间；后续增量更新开销较小。</li>
+        <li><strong>Worker 数量不是越多越好：</strong>过多的并行 Worker 会增加协调开销和冲突概率。建议根据任务可并行度合理设置。</li>
+        <li><strong>Lessons 需要团队维护：</strong>自动记录的 Lessons 应定期审查和清理，避免过时信息误导 Agent 决策。</li>
+        <li><strong>权限边界仍然重要：</strong>每个 Worker 应遵循最小权限原则，Orchestrator 不应给所有 Worker 开放全部工具。</li>
+      </ul>
+    </aside>
+
+    <div class="cta">
+      <div class="cta-icon">&#x1F3AF;</div>
+      <div><strong>适合人群</strong><p>适合想实现多 Agent 协作的平台工程师和架构师，以及希望用官方方案快速落地 Agent Teams 而非从零搭建的技术团队。</p></div>
+    </div>
+  </div>
+
+  <footer class="footer">Kiro 内部分享系列 · AWS Solutions Architecture · 2026.08</footer>
+</main>
+</body>
+</html>

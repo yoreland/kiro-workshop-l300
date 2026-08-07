@@ -1,0 +1,24 @@
+{
+  "project_type": "Static HTML workshop site with markdown dry-run scripts",
+  "language": "Chinese (zh-CN) markdown content, HTML pages",
+  "build_system": "Static files, no build required",
+  "test_framework": "None - content files only",
+  "build_command": "N/A",
+  "test_command": "N/A",
+  "verification_instructions": "Verify markdown files exist, are well-formatted, and contain complete step-by-step instructions in Chinese",
+  "snapshot_or_generated_files": null,
+  "setup_instructions": "No setup needed - just create markdown files",
+  "environment_constraints": "These scripts are for the user to execute on their macOS dev machine with kiro-cli 2.16.0 and Kiro IDE 1.0.242. Node.js required for Topic 06 ACP lab.",
+  "contribution_requirements": "Content must be in Chinese (zh-CN), formatted as Markdown, copy-paste ready",
+  "key_patterns": "Workshop uses kiro-cli 2.16.0 + Kiro IDE 1.0.242 on macOS. CLI entry is kiro-cli, IDE entry is kiro. V3 is CLI-exclusive. Hooks are in .kiro/hooks/*.json with v1 schema. Specs are in .kiro/specs/. ACP uses @agentclientprotocol/sdk 1.3.0.",
+  "relevant_files": [
+    "01-cli-v3.html",
+    "02-model-selection.html",
+    "03-hooks.html",
+    "04-spec-pr.html",
+    "05-faq-tips.html",
+    "06-acp-harness.html",
+    "07-non-dev.html"
+  ],
+  "directory_structure": "Root: 7 HTML pages + index.html + img/ folder. New directory to create: dry-run-scripts/ with 7 markdown files."
+}
