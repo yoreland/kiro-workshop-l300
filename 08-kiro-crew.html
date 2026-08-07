@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Kiro Crew 实操指南：安装、Gateway 架构、五大核心 Workflow、Memory 学习系统与多渠道接入。">
+<title>Kiro Crew 实操指南：你的私人 AI Agent</title>
+<style>
+:root {
+  --ink: #19152b;
+  --muted: #625c78;
+  --purple: #8c4fff;
+  --purple-dark: #5f2b96;
+  --purple-soft: #f4efff;
+  --purple-line: #ded0ff;
+  --paper: #ffffff;
+  --canvas: #f7f4ff;
+  --green: #16a36a;
+  --amber: #b7791f;
+  --cyan: #0891b2;
+  --cyan-soft: #ecfeff;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  min-height: 100vh;
+  padding: 2rem;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 8% 6%, rgba(140,79,255,.14), transparent 24rem),
+    #f7f4ff;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", Arial, sans-serif;
+}
+.page {
+  max-width: 980px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--paper);
+  border: 1px solid rgba(140,79,255,.10);
+  border-radius: 20px;
+  box-shadow: 0 18px 60px rgba(72,36,120,.10);
+}
+.header {
+  position: relative;
+  overflow: hidden;
+  padding: 3rem 3rem 2.6rem;
+  color: #fff;
+  background: linear-gradient(130deg, #202c3b 0%, #3d1b6e 58%, #7136b3 100%);
+}
+.header::after {
+  content: "";
+  position: absolute;
+  right: -70px;
+  bottom: -105px;
+  width: 310px;
+  height: 310px;
+  border: 48px solid rgba(255,255,255,.06);
+  border-radius: 50%;
+}
+.eyebrow {
+  display: inline-flex;
+  gap: .45rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding: .34rem .68rem;
+  color: #eadcff;
+  background: rgba(255,255,255,.10);
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 999px;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+}
+.header h1 {
+  position: relative;
+  z-index: 1;
+  max-width: 760px;
+  margin-bottom: .75rem;
+  font-size: clamp(1.9rem, 4vw, 2.65rem);
+  line-height: 1.18;
+  letter-spacing: -.02em;
+}
+.subtitle {
+  position: relative;
+  z-index: 1;
+  color: #d8bbff;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.content { padding: 2.4rem 3rem 2.7rem; }
+.intro-box {
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  gap: 1.5rem;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, #fbf9ff, #f0e8ff);
+  border: 1px solid var(--purple-line);
+  border-radius: 14px;
+}
+.intro-label {
+  display: block;
+  margin-bottom: .55rem;
+  color: var(--purple-dark);
+  font-size: .75rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+}
+.intro-box h2 { font-size: 1.32rem; line-height: 1.45; }
+.intro-box p { margin-top: .65rem; color: var(--muted); font-size: .9rem; line-height: 1.65; }
+.answer-box {
+  padding: 1rem 1.1rem;
+  color: #fff;
+  background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+  border-radius: 12px;
+  font-size: .92rem;
+  line-height: 1.65;
+}
+.answer-box strong { display: block; margin-bottom: .25rem; font-size: 1.05rem; }
+.section-title {
+  display: flex;
+  gap: .7rem;
+  align-items: center;
+  margin: 2.2rem 0 1rem;
+  font-size: 1.13rem;
+}
+.section-title .num {
+  display: grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  place-items: center;
+  color: #fff;
+  background: var(--purple);
+  border-radius: 8px;
+  font-size: .74rem;
+}
+.install-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .85rem;
+  margin-top: 1rem;
+}
+.install-card {
+  padding: 1.2rem;
+  background: #fbfaff;
+  border: 1px solid #e8def9;
+  border-radius: 12px;
+  border-top: 3px solid var(--purple);
+  text-align: center;
+}
+.install-card .ic-icon { font-size: 1.8rem; margin-bottom: .5rem; }
+.install-card h4 { color: var(--purple-dark); font-size: .9rem; margin-bottom: .4rem; }
+.install-card p { color: var(--muted); font-size: .78rem; line-height: 1.55; }
+.install-card code {
+  display: block;
+  margin-top: .5rem;
+  padding: .4rem .6rem;
+  background: #211631;
+  color: #eee7ff;
+  border-radius: 6px;
+  font-size: .72rem;
+  text-align: left;
+  word-break: break-all;
+}
+.arch-diagram {
+  margin-top: 1rem;
+  padding: 1.4rem 1.2rem;
+  overflow-x: auto;
+  border-radius: 12px;
+  background: #211631;
+  color: #eee7ff;
+  font: .76rem/1.6 "SFMono-Regular", Consolas, monospace;
+  white-space: pre;
+}
+.workflow-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: .7rem;
+  margin-top: 1rem;
+}
+.wf-card {
+  position: relative;
+  padding: 1rem .8rem;
+  background: #fbfaff;
+  border: 1px solid #e8def9;
+  border-radius: 12px;
+  text-align: center;
+  transition: transform .15s;
+}
+.wf-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(140,79,255,.1); }
+.wf-card .wf-icon { font-size: 1.6rem; margin-bottom: .45rem; }
+.wf-card h4 { color: var(--purple-dark); font-size: .82rem; margin-bottom: .35rem; }
+.wf-card p { color: var(--muted); font-size: .72rem; line-height: 1.5; }
+.wf-card .wf-badge {
+  display: inline-block;
+  margin-top: .45rem;
+  padding: .18rem .45rem;
+  background: var(--purple-soft);
+  color: var(--purple-dark);
+  border-radius: 4px;
+  font-size: .64rem;
+  font-weight: 700;
+}
+.detail-cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: .85rem; margin-top: 1rem; }
+.detail-card {
+  padding: 1.2rem;
+  background: #fbfaff;
+  border: 1px solid #e8def9;
+  border-radius: 12px;
+  border-left: 4px solid var(--purple);
+}
+.detail-card h4 { color: var(--purple-dark); font-size: .9rem; margin-bottom: .4rem; }
+.detail-card p { color: var(--muted); font-size: .8rem; line-height: 1.6; }
+.detail-card ul { padding-left: 1rem; margin-top: .4rem; }
+.detail-card li { color: var(--muted); font-size: .78rem; line-height: 1.55; margin: .2rem 0; }
+.detail-card .metric { display: inline-block; margin-top: .4rem; padding: .2rem .5rem; background: #e8f9ee; color: var(--green); border-radius: 5px; font-size: .7rem; font-weight: 700; }
+.memory-flow {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: .65rem;
+  margin-top: 1rem;
+}
+.mem-step {
+  position: relative;
+  padding: .9rem;
+  background: linear-gradient(135deg, #f0e8ff, #fbf9ff);
+  border: 1px solid #e8def9;
+  border-radius: 10px;
+  text-align: center;
+}
+.mem-step:not(:last-child)::after {
+  content: "92";
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  right: -.66rem;
+  color: var(--purple);
+  font-weight: 800;
+  transform: translateY(-50%);
+}
+.mem-step .ms-icon { font-size: 1.3rem; margin-bottom: .3rem; }
+.mem-step b { display: block; color: var(--purple-dark); font-size: .8rem; margin-bottom: .2rem; }
+.mem-step span { color: var(--muted); font-size: .72rem; line-height: 1.45; }
+.channel-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: .65rem;
+  margin-top: 1rem;
+}
+.ch-item {
+  padding: .8rem .5rem;
+  background: #fbfaff;
+  border: 1px solid #e8def9;
+  border-radius: 10px;
+  text-align: center;
+}
+.ch-item .ch-icon { font-size: 1.4rem; margin-bottom: .3rem; }
+.ch-item span { display: block; color: var(--muted); font-size: .72rem; }
+.relation-diagram {
+  margin-top: 1rem;
+  padding: 1.2rem;
+  overflow-x: auto;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f8f5ff, #f0e8ff);
+  border: 1px solid var(--purple-line);
+  color: var(--ink);
+  font: .76rem/1.6 "SFMono-Regular", Consolas, monospace;
+  white-space: pre;
+}
+.cta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 1rem;
+  align-items: center;
+  margin-top: 2rem;
+  padding: 1.2rem 1.35rem;
+  color: #fff;
+  background: linear-gradient(135deg, #8c4fff, #5f2b96);
+  border-radius: 12px;
+}
+.cta-icon { font-size: 1.6rem; }
+.cta strong { display: block; margin-bottom: .25rem; font-size: .78rem; letter-spacing: .08em; }
+.cta p { color: #f0e7ff; font-size: .86rem; line-height: 1.55; }
+.cta code { background: rgba(255,255,255,.15); padding: .15rem .4rem; border-radius: 4px; font-size: .8rem; }
+.footer { padding: 1rem 2rem; color: #938da0; background: #fcfbff; border-top: 1px solid #eee9f5; text-align: center; font-size: .72rem; }
+@media (max-width: 760px) {
+  body { padding: .6rem; }
+  .header, .content { padding: 1.5rem; }
+  .intro-box { grid-template-columns: 1fr; }
+  .install-grid { grid-template-columns: 1fr; }
+  .workflow-grid { grid-template-columns: repeat(2, 1fr); }
+  .detail-cards { grid-template-columns: 1fr; }
+  .memory-flow { grid-template-columns: 1fr 1fr; }
+  .mem-step::after { display: none; }
+  .channel-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 430px) {
+  .header h1 { font-size: 1.7rem; }
+  .workflow-grid { grid-template-columns: 1fr; }
+  .memory-flow { grid-template-columns: 1fr; }
+  .channel-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+<main class="page">
+  <header class="header">
+    <div class="eyebrow">KIRO CREW - PERSONAL AI AGENT</div>
+    <h1>Kiro Crew 实操指南：你的私人 AI Agent</h1>
+    <p class="subtitle">开源 / 本地运行 / 持久化记忆 / 自我学习 / 多渠道随时可用</p>
+  </header>
+
+  <div class="content">
+    <section class="intro-box">
+      <div>
+        <span class="intro-label">WHAT IS CREW</span>
+        <h2>一句话理解 Kiro Crew</h2>
+        <p>Crew 是 Kiro 生态中的开源私人 AI Agent，可以在你的本地 Mac、容器或远程服务器上 24/7 运行。它具备持久化记忆、自我学习能力，并通过多种渠道随时响应你的需求。</p>
+      </div>
+      <div class="answer-box">
+        <strong>Persistent + Self-Learning + Multi-Channel</strong>
+        不只是一次性对话：Crew 记住你的偏好、积累经验教训、自动形成可复用 Skill，并通过 Mac App / Web / Slack / CLI 等 10+ 渠道始终在线。
+      </div>
+    </section>
+
+    <h2 class="section-title"><span class="num">01</span>快速安装</h2>
+    <div class="install-grid">
+      <div class="install-card">
+        <div class="ic-icon">&#x1F4E6;</div>
+        <h4>一行脚本安装</h4>
+        <p>最快方式，自动安装 CLI 工具</p>
+        <code>curl -fsSL https://download.crew.kiro.dev/cli.sh | sh</code>
+      </div>
+      <div class="install-card">
+        <div class="ic-icon">&#x1F5A5;</div>
+        <h4>桌面 App (macOS)</h4>
+        <p>下载 .dmg 安装包，自动启动内置 Gateway</p>
+        <code>下载 .dmg / .AppImage (Linux)</code>
+      </div>
+      <div class="install-card">
+        <div class="ic-icon">&#x2705;</div>
+        <h4>验证安装</h4>
+        <p>三步确认环境就绪</p>
+        <code>kirocrew setup
+kirocrew doctor
+kirocrew gateway</code>
+      </div>
+    </div>
+
+    <h2 class="section-title"><span class="num">02</span>Gateway 架构</h2>
+    <div class="arch-diagram">
+                        +------------------+
+                        |   Kiro Crew      |
+                        |   Gateway        |
+                        | localhost:5476   |
+                        +--------+---------+
+                                 |
+          +----------+-----------+-----------+----------+
+          |          |           |           |          |
+     +----v---+ +---v----+ +---v----+ +----v---+ +---v----+
+     |Mac App | |  Web   | | Slack  | |Discord | |  CLI   |
+     |        | |Dashboard| |  Bot  | |  Bot   | |kirocrew|
+     +--------+ +--------+ +--------+ +--------+ +--------+
+          |          |           |           |          |
+     +----v---+ +---v----+ +---v----+ +----v---+ +---v----+
+     |Telegram| | Teams  | | Webex  | | WeCom  | |WeChat  |
+     |  Bot   | |  Bot   | |  Bot   | |  Bot   | |(Weixin)|
+     +--------+ +--------+ +--------+ +--------+ +--------+</div>
+
+    <h2 class="section-title"><span class="num">03</span>五大核心 Workflow</h2>
+    <div class="workflow-grid">
+      <div class="wf-card">
+        <div class="wf-icon">&#x1F4AC;</div>
+        <h4>Chat</h4>
+        <p>独立 Session，全工具权限，支持文件读写和命令执行</p>
+        <div class="wf-badge">Cmd+Shift+Enter 优化</div>
+      </div>
+      <div class="wf-card">
+        <div class="wf-icon">&#x1F3C3;</div>
+        <h4>Task Runner</h4>
+        <p>自动分解、执行、测试、重试、Checkpoint</p>
+        <div class="wf-badge">10h+ 无人值守</div>
+      </div>
+      <div class="wf-card">
+        <div class="wf-icon">&#x1F500;</div>
+        <h4>Subagents</h4>
+        <p>并行生成隔离子 Agent，自动汇总结果</p>
+        <div class="wf-badge">3-32 并发</div>
+      </div>
+      <div class="wf-card">
+        <div class="wf-icon">&#x23F0;</div>
+        <h4>Schedule</h4>
+        <p>自然语言设定周期任务，结果推送到渠道</p>
+        <div class="wf-badge">Cron + 自然语言</div>
+      </div>
+      <div class="wf-card">
+        <div class="wf-icon">&#x1F4E1;</div>
+        <h4>Monitor</h4>
+        <p>Heartbeat 定时巡检，异常主动告警</p>
+        <div class="wf-badge">按需触发</div>
+      </div>
+    </div>
+
+    <div class="detail-cards">
+      <div class="detail-card">
+        <h4>&#x1F3C3; Task Runner 详解</h4>
+        <p>给 Crew 一份 Markdown 规格说明，它会自动：</p>
+        <ul>
+          <li>分解为有序步骤</li>
+          <li>每步独立 Session 执行</li>
+          <li>自动测试验证结果</li>
+          <li>失败自动重试 (最多 2 次 replan)</li>
+          <li>每步 Checkpoint 可恢复</li>
+        </ul>
+        <span class="metric">MAX 50 任务 / 循环检测 / 并行执行</span>
+      </div>
+      <div class="detail-card">
+        <h4>&#x1F500; Subagents 详解</h4>
+        <p>在 Chat 中说 "并行研究这三个方案" 即可触发：</p>
+        <ul>
+          <li>每个子 Agent 拥有独立上下文</li>
+          <li>继承主 Session 的 Memory</li>
+          <li>30 分钟硬超时</li>
+          <li>2 分钟无活动则 Stall 告警</li>
+          <li>结果保留约 1 小时</li>
+        </ul>
+        <span class="metric">CLI: kirocrew spawn run "..."</span>
+      </div>
+    </div>
+
+    <h2 class="section-title"><span class="num">04</span>Memory 与自我学习</h2>
+    <div class="memory-flow">
+      <div class="mem-step">
+        <div class="ms-icon">&#x1F4AC;</div>
+        <b>对话积累</b>
+        <span>日常 Chat 中产生的偏好与事实</span>
+      </div>
+      <div class="mem-step">
+        <div class="ms-icon">&#x1F4DD;</div>
+        <b>Lessons 沉淀</b>
+        <span>纠正 Crew 后自动保存为持久教训</span>
+      </div>
+      <div class="mem-step">
+        <div class="ms-icon">&#x1F9E9;</div>
+        <b>Skills 形成</b>
+        <span>重复模式自动抽象为可复用能力</span>
+      </div>
+      <div class="mem-step">
+        <div class="ms-icon">&#x1F504;</div>
+        <b>未来 Session 应用</b>
+        <span>新对话自动加载相关记忆与技能</span>
+      </div>
+    </div>
+    <div class="detail-cards" style="margin-top: 1rem;">
+      <div class="detail-card">
+        <h4>&#x1F4DA; Knowledge 知识库</h4>
+        <p>手动喂入文档、文件夹、URL 作为参考资料。Crew 在需要时检索，补充 Memory 无法覆盖的领域知识。</p>
+        <span class="metric">文档 + 文件夹 + URL</span>
+      </div>
+      <div class="detail-card">
+        <h4>&#x1F4BE; Snapshot 与恢复</h4>
+        <p>将 Crew 的全部状态 (Memory / Lessons / Skills / Knowledge) 打包为 tarball，可在新机器上一键还原。</p>
+        <span class="metric">kirocrew snapshot / restore</span>
+      </div>
+    </div>
+
+    <h2 class="section-title"><span class="num">05</span>多渠道接入</h2>
+    <div class="channel-grid">
+      <div class="ch-item"><div class="ch-icon">&#x1F34E;</div><span>Mac App</span></div>
+      <div class="ch-item"><div class="ch-icon">&#x1F310;</div><span>Web Dashboard</span></div>
+      <div class="ch-item"><div class="ch-icon">&#x1F4BB;</div><span>CLI</span></div>
+      <div class="ch-item"><div class="ch-icon">&#x1F4AC;</div><span>Slack</span></div>
+      <div class="ch-item"><div class="ch-icon">&#x1F3AE;</div><span>Discord</span></div>
+      <div class="ch-item"><div class="ch-icon">&#x2708;</div><span>Telegram</span></div>
+      <div class="ch-item"><div class="ch-icon">&#x1F465;</div><span>Teams</span></div>
+      <div class="ch-item"><div class="ch-icon">&#x1F4F9;</div><span>Webex</span></div>
+      <div class="ch-item"><div class="ch-icon">&#x1F4BC;</div><span>WeCom</span></div>
+      <div class="ch-item"><div class="ch-icon">&#x1F4F1;</div><span>WeChat</span></div>
+    </div>
+
+    <h2 class="section-title"><span class="num">06</span>Crew 与 IDE / CLI 的关系</h2>
+    <div class="relation-diagram">
+          +----------------------------------------------------------+
+          |              .kiro/steering/*.md (共享格式)                |
+          |   Lessons | Skills | Preferences | Project Rules         |
+          +-----+--------------------+--------------------+----------+
+                |                    |                    |
+       +--------v--------+  +-------v--------+  +-------v--------+
+       |   Kiro IDE      |  |   Kiro CLI     |  |   Kiro Crew    |
+       |  (桌面编辑器)    |  |  (终端 Agent)   |  | (持久化 Agent)  |
+       |                 |  |                 |  |                 |
+       | - Spec / Hooks  |  | - 批量任务      |  | - 24/7 运行     |
+       | - 实时编码辅助   |  | - CI/CD 集成    |  | - 多渠道接入    |
+       | - 交互式审查     |  | - 脚本自动化    |  | - Memory 持久   |
+       +-----------------+  +-----------------+  +-----------------+</div>
+
+    <div class="cta">
+      <div class="cta-icon">&#x1F680;</div>
+      <div>
+        <strong>立即开始</strong>
+        <p>一行命令安装 Crew，开始你的 AI Agent 之旅：<code>curl -fsSL https://download.crew.kiro.dev/cli.sh | sh</code></p>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">Kiro 内部分享系列 · 内容依据 kiro.dev/docs/crew/ 官方文档 · 2026.08</footer>
+</main>
+</body>
+</html>
