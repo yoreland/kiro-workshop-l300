@@ -2,7 +2,7 @@
   "id": "FEAT-002",
   "type": "docs",
   "description": "Create dry-run scripts 05-07 (FAQ Tips, ACP Harness, Non-Dev) as detailed Chinese markdown guides in /dry-run-scripts/",
-  "status": "in_progress",
+  "status": "completed",
   "steps": [
     "Create dry-run-scripts/05-faq-tips.md: Labs 5.1 (Editor Actions workflow), 5.2 (MCP add + status troubleshooting), 5.3 (/upgrade-agent diagnostics). Reference content from 05-faq-tips.html.",
     "Create dry-run-scripts/06-acp-harness.md: Labs 6.1 (Setup minimal Node.js project with ACP SDK), 6.2 (Run basic.ts, observe wire output), 6.3 (Permission handler strategy). Include complete package.json and tsconfig.json.",
@@ -20,5 +20,5 @@
     "Confirm all 3 files exist: ls dry-run-scripts/05-faq-tips.md dry-run-scripts/06-acp-harness.md dry-run-scripts/07-non-dev.md"
   ],
   "blocked_reason": null,
-  "findings": null
+  "findings": "All 3 scripts created successfully. 05-faq-tips.md (458 lines), 06-acp-harness.md (687 lines), 07-non-dev.md (483 lines). All in Chinese. Script 06 includes complete package.json, tsconfig.json, and multiple TypeScript files (basic.ts, debug.ts, strategy.ts). Script 07 includes a 20-row sample CSV file. No build or test needed (docs-only change)."
 }
