@@ -1,0 +1,7 @@
+{
+  "task_id": "task-dry-run-scripts",
+  "task_description": "Create 7 detailed dry-run script markdown files in /dry-run-scripts/ directory, one per workshop topic, written in Chinese with step-by-step copy-paste-ready instructions",
+  "status": "in_progress",
+  "feature_order": ["FEAT-001", "FEAT-002"],
+  "blocked_reason": null
+}
